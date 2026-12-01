@@ -3,3 +3,4 @@
 *.png binary
 *.csv text eol=lf
 *.json text eol=lf
+shopify-product-csv/output/review.md text eol=lf
