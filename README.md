@@ -6,6 +6,7 @@ Small, tested demos: spreadsheets that do the math, a Power BI report, plus Pyth
 |---|---|
 | [lead-tracker](lead-tracker) | Lead tracker for a small service business: follow-up flags, Google Calendar reminder links and a dashboard (Excel + Google Sheets, formulas only) |
 | [pdf-tables-to-excel](pdf-tables-to-excel) | Python: PDF tables to one clean Excel sheet, with the totals checked against the source |
+| [scan-to-word](scan-to-word) | Scanned PDF to editable Word: a made-up scanned price list rebuilt with Word styles, a real table, a numbered list and page fields, with the raw OCR's 15 misread words listed and the Word text checked word for word against the source |
 | [fx-daily-report](fx-daily-report) | Python: daily report from a public API (ECB exchange rates) straight to a formatted Excel workbook with a chart |
 | [merge-excel-files](merge-excel-files) | Python: merges Excel and CSV exports with different layouts into one workbook, with a Summary in formulas and a Log of every row left out |
 | [clean-messy-sheet](clean-messy-sheet) | Python: turns a hand-typed sales sheet (merged cells, dates typed six ways, subtotals, duplicates) into one flat table, with a Check sheet for anything it won't guess and a Log of every change |
