@@ -29,6 +29,7 @@ Small, tested demos: spreadsheets that do the math, a Power BI report, plus Pyth
 | [short-form-video-scripts](short-form-video-scripts) | Writing: six 30-second TikTok, Reels and Shorts scripts for a made-up home-workout app, each time-coded with the spoken line, on-screen text and a filming note, timed under 30 seconds by word count, with no weight-loss or medical claims |
 | [shopify-product-csv](shopify-product-csv) | Python: turns a messy supplier product sheet into a Shopify import CSV (the 61 columns of Shopify's sample file, variants under one product, unique handles and SKUs) and a review file that holds back what it won't guess, like two prices for one variant |
 | [claude-invoice-to-excel](claude-invoice-to-excel) | Python + Claude API: pulls vendor, date, line items and totals out of quote and invoice PDFs into Excel using structured outputs, then checks the math with exact decimals and Excel formulas (it catches a seller's typo in the sample) |
+| [startup-financial-model](startup-financial-model) | Excel: five-year financial model for a made-up coffee roaster, with the P&L, cash flow and balance sheet linked by formulas, a Base / Low / High switch, break-even year and funding need, recalculated in Excel for every scenario and matched to the cent against Python, with a balance check of 0 in every year |
 
 More demos (spreadsheets and Python) are in [portfolio-demos](https://github.com/jinu041/portfolio-demos).
 
