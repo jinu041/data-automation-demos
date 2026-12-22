@@ -30,6 +30,7 @@ Small, tested demos: spreadsheets that do the math, a Power BI report, plus Pyth
 | [shopify-product-csv](shopify-product-csv) | Python: turns a messy supplier product sheet into a Shopify import CSV (the 61 columns of Shopify's sample file, variants under one product, unique handles and SKUs) and a review file that holds back what it won't guess, like two prices for one variant |
 | [claude-invoice-to-excel](claude-invoice-to-excel) | Python + Claude API: pulls vendor, date, line items and totals out of quote and invoice PDFs into Excel using structured outputs, then checks the math with exact decimals and Excel formulas (it catches a seller's typo in the sample) |
 | [startup-financial-model](startup-financial-model) | Excel: five-year financial model for a made-up coffee roaster, with the P&L, cash flow and balance sheet linked by formulas, a Base / Low / High switch, break-even year and funding need, recalculated in Excel for every scenario and matched to the cent against Python, with a balance check of 0 in every year |
+| [booking-tools-research](booking-tools-research) | Web research in Excel: 20 online booking tools compared for a made-up hair salon, 100 answers with the link, date and how each was read, a clear pick on the first sheet, and 14 open questions listed instead of guessed |
 
 More demos (spreadsheets and Python) are in [portfolio-demos](https://github.com/jinu041/portfolio-demos).
 
