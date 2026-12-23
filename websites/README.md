@@ -1,0 +1,33 @@
+# Two small websites in plain HTML, CSS and JavaScript
+
+Both businesses are made up. The names, prices, phone number and addresses are invented, and the forms send nothing.
+
+| Folder | What it is |
+|---|---|
+| `office-plants/` | **Wednesday Fern**, a company that rents plants to small offices and looks after them. Five pages, one shared CSS file, one small JS file. On the home page you pick the light in your office and see three plants that suit it. |
+| `shift-rota/` | **Wallrota**, a web app that plans the weekly staff rota for cafes. One page. The rota at the top works: click a shift and the hours, the week total and the days with nobody closing all update. |
+
+No library, no build step, nothing loaded from another site. The drawings are SVG inside the pages. The biggest page is 71 KB with its CSS and JS.
+
+## Open them
+
+Open `office-plants/index.html` or `shift-rota/index.html` in a browser. No server is needed.
+
+## Check them
+
+```
+python -X utf8 check.py
+```
+
+It uses only the Python standard library and fails on a broken link or anchor, a file from another site, a missing footer line or noindex tag, a phone number or e-mail that could be real, or a page over 80 KB.
+
+## What was tested
+
+In headless Chrome on Windows:
+
+- Every page at 320, 360, 768, 1024, 1280 and 1920 px: no sideways scrolling, nothing past the right edge, no cut-off text in buttons or table cells, no console messages.
+- With real key events: the phone menu, the light picker, the rota cells, the monthly and yearly switch, the FAQ, and both forms (empty, wrong e-mail, correct).
+- With JavaScript off: all the text is there.
+- Text contrast: 4.5:1 or better against its background colour.
+
+Not tested: Safari, Firefox, real phones, and screen readers.
