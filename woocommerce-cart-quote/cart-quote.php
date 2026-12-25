@@ -28,7 +28,7 @@ add_action( 'plugins_loaded', function () {
 	if ( ! class_exists( 'WooCommerce' ) ) {
 		return; // WooCommerce is off: do nothing.
 	}
-	add_action( 'template_redirect', 'cartquote_route', 0 );
+	add_action( 'template_redirect', 'cartquote_route', 20 ); // After the plugins that send visitors to a login page.
 	add_action( 'init', 'cartquote_register_list' );
 	add_filter( 'render_block_woocommerce/proceed-to-checkout-block', 'cartquote_button' );
 	add_action( 'woocommerce_proceed_to_checkout', function () { echo cartquote_button(); }, 30 ); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped in the function.
@@ -166,6 +166,9 @@ function cartquote_from_cart() {
 		$value = isset( $typed[ $field ] ) && is_string( $typed[ $field ] ) ? wp_check_invalid_utf8( $typed[ $field ] ) : '';
 		return mb_substr( trim( preg_replace( '/[^\P{Cc}\n\t]/u', '', $value ) ), 0, $length );
 	};
+	$price = function ( $html ) { // Without the old price that a discount plugin shows struck through.
+		return cartquote_text( preg_replace( '#<del\b.*?</del>|<span class="screen-reader-text">.*?</span>#s', '', $html ) );
+	};
 	wc_maybe_define_constant( 'WOOCOMMERCE_CART', true ); // Plugins that add fees on the cart page add them here too.
 	$cart = WC()->cart;
 	$cart->calculate_totals();
@@ -182,8 +185,8 @@ function cartquote_from_cart() {
 			/* translators: %s: article number */
 			'details'  => trim( cartquote_text( wc_get_formatted_cart_item_data( $line, true ) ) . "\n" . ( $product->get_sku() ? sprintf( __( 'SKU: %s', 'cart-quote' ), $product->get_sku() ) : '' ) ),
 			'quantity' => $line['quantity'],
-			'price'    => cartquote_text( apply_filters( 'woocommerce_cart_item_price', $cart->get_product_price( $product ), $line, $key ) ),
-			'total'    => cartquote_text( apply_filters( 'woocommerce_cart_item_subtotal', $cart->get_product_subtotal( $product, $line['quantity'] ), $line, $key ) ),
+			'price'    => $price( apply_filters( 'woocommerce_cart_item_price', $cart->get_product_price( $product ), $line, $key ) ),
+			'total'    => $price( apply_filters( 'woocommerce_cart_item_subtotal', $cart->get_product_subtotal( $product, $line['quantity'] ), $line, $key ) ),
 		);
 	}
 
@@ -206,19 +209,21 @@ function cartquote_from_cart() {
 		/* translators: %s: shipping method */
 		$rows[] = array( sprintf( __( 'Shipping: %s', 'cart-quote' ), implode( ', ', $ways ) ), wc_price( $cart->get_shipping_total() + ( $with_tax ? $cart->get_shipping_tax() : 0 ) ) );
 	}
-	if ( wc_tax_enabled() && ( ! $with_tax || $cart->get_total_tax() > 0 ) ) {
-		$one = (object) array( 'label' => WC()->countries->tax_or_vat(), 'formatted_amount' => wc_price( $cart->get_total_tax() ) ); // As on the order, get_taxes_total() can be a cent off.
-		foreach ( 'itemized' === get_option( 'woocommerce_tax_total_display' ) ? $cart->get_tax_totals() : array( $one ) as $tax ) {
-			/* translators: %s: name of a tax that the prices already include */
-			$rows[] = array( $with_tax ? sprintf( __( 'Includes %s', 'cart-quote' ), $tax->label ) : $tax->label, $tax->formatted_amount );
-		}
-	}
 	$total    = (float) $cart->get_total( 'edit' );
 	$discount = $staff && is_numeric( $typed['discount'] ?? '' ) ? round( (float) $typed['discount'], wc_get_price_decimals() ) : 0;
 	$discount = max( 0, min( $total, $discount ) );
-	if ( $discount > 0 ) {
-		$rows[] = array( __( 'Discount', 'cart-quote' ), wc_price( -$discount ) );
+	$taxed    = $cart->get_total_tax() > 0;
+	$off      = $discount > 0 ? array( array( $taxed && ! $with_tax ? __( 'Discount (after tax)', 'cart-quote' ) : __( 'Discount', 'cart-quote' ), wc_price( -$discount ) ) ) : array();
+	$taxes    = array();
+	if ( wc_tax_enabled() && ( ! $with_tax || $taxed ) ) {
+		$left = $with_tax && $discount > 0 ? ( $total - $discount ) / $total : 1; // A tax inside the prices gets smaller with the total, one on top of them stays.
+		$one  = (object) array( 'label' => WC()->countries->tax_or_vat(), 'amount' => $cart->get_total_tax() ); // As on the order, get_taxes_total() can be a cent off.
+		foreach ( 'itemized' === get_option( 'woocommerce_tax_total_display' ) ? $cart->get_tax_totals() : array( $one ) as $tax ) {
+			/* translators: %s: name of a tax that the prices already include */
+			$taxes[] = array( $with_tax ? sprintf( __( 'Includes %s', 'cart-quote' ), $tax->label ) : $tax->label, wc_price( $tax->amount * $left ) );
+		}
 	}
+	$rows = $with_tax ? array_merge( $rows, $off, $taxes ) : array_merge( $rows, $taxes, $off );
 
 	$shop    = WC()->countries;
 	$address = array( 'address_1' => $shop->get_base_address(), 'address_2' => $shop->get_base_address_2(), 'city' => $shop->get_base_city(), 'state' => $shop->get_base_state(), 'postcode' => $shop->get_base_postcode(), 'country' => $shop->get_base_country() );
@@ -238,6 +243,7 @@ function cartquote_from_cart() {
 		'group'     => 'yes' === cartquote_option( 'group' ),
 		'sign'      => 'yes' === cartquote_option( 'sign' ),
 		'items'     => $items,
+		'unshipped' => $cart->needs_shipping() && ! $ways, // No rate yet: the total is without shipping.
 		'rows'      => array_map( function ( $row ) { return array_map( 'cartquote_text', $row ); }, $rows ),
 		'total'     => cartquote_text( wc_price( $total - $discount ) ),
 		'maker'     => is_user_logged_in() ? wp_get_current_user()->display_name : __( 'Visitor', 'cart-quote' ),
@@ -368,6 +374,9 @@ function cartquote_paper( $quote ) {
 	<?php foreach ( $quote['rows'] as $row ) : ?>
 	<tr class="cartquote-money"><th scope="row"><?php echo esc_html( $row[0] ); ?></th><td><?php echo esc_html( $row[1] ); ?></td></tr>
 	<?php endforeach; ?>
+	<?php if ( ! empty( $quote['unshipped'] ) ) : // Also there when the line prices are hidden. ?>
+	<tr><th scope="row"><?php esc_html_e( 'Shipping', 'cart-quote' ); ?></th><td><?php esc_html_e( 'Not included', 'cart-quote' ); ?></td></tr>
+	<?php endif; ?>
 	<tr class="cartquote-total"><th scope="row"><?php esc_html_e( 'Total', 'cart-quote' ); ?></th><td><?php echo esc_html( $quote['total'] ); ?></td></tr>
 </table>
 <section><h2><?php esc_html_e( 'Note', 'cart-quote' ); ?></h2><p class="cartquote-lines" data-cartquote="note"><?php echo esc_html( $quote['note'] ); ?></p></section>

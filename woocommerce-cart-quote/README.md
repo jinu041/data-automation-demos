@@ -21,9 +21,10 @@ The shop, Wednesday Fern, its products and its customers are made up.
 - The button stands under the checkout button, with the Cart block and with the older `[woocommerce_cart]` page. It is not there when the cart is empty.
 - On the quote page you can type a customer name, a company and a reference. They show in the paper at once. An empty field leaves no empty line.
 - Shop staff can also take off a discount and add a note.
-- **Hide line prices** leaves the total as the only amount on the paper.
+- **Hide line prices** hides the price columns and every sum except the total. An amount inside a product's name or options stays.
+- When the cart needs shipping but has no rate for it yet, "Shipping: Not included" stands right above the total, also with the line prices hidden.
 - The browser offers the number and the customer as the file name, for example `Quote Q-1004 Fernhill Studio`. Pressing **Save as PDF** again without a change keeps the number and stores nothing new.
-- On paper (A4 or Letter) the table header and a page number are on every page, and an item or the sums are never split over two pages. The browser's own lines with the date and the web address stay off the paper.
+- On paper (A4 or Letter) every page has a page number and every page with items has the table header. An item or the sums are never split over two pages, unless one is longer than a page. The browser's own lines with the date and the web address stay off the paper.
 
 Stored quotes are under **WooCommerce > Quotes**. A click opens the quote as it was made, even if a price, a category or the terms have changed since. It can be printed again.
 
@@ -82,23 +83,25 @@ Its readme, read on 26 December 2026, names no grouping by category, no hidden l
 node test/check.cjs
 ```
 
-It needs Node, Playwright, Microsoft Edge and `pdftotext`. Each part starts a new shop in WordPress Playground, which runs WordPress inside the browser page, so nothing is installed and no real shop is touched. It prints one PASS or FAIL line per check. The whole run took 5 minutes.
+It needs Node, Playwright, Microsoft Edge and `pdftotext`. Each part starts a new shop in WordPress Playground, which runs WordPress inside the browser page, so nothing is installed and no real shop is touched. It prints one PASS or FAIL line per check. Allow about six minutes for the whole run.
 
 ## What was tested
 
-On 26 December 2026, in headless Edge on Windows. All 493 checks passed:
+On 26 December 2026, in headless Edge on Windows. All 541 checks passed:
 
 | Shop | Versions | Checks |
 |---|---|---|
-| Default theme, Cart block, 1280 x 900 | WooCommerce 11.4.1, WordPress 7.2, PHP 8.3.38 | 132 |
-| Default theme, Cart block, 390 x 844 with touch | WooCommerce 11.4.1, WordPress 7.2, PHP 8.3.38 | 115 |
-| Storefront theme, `[woocommerce_cart]` page, 1280 x 900 | WooCommerce 11.4.1, WordPress 7.2, PHP 8.3.38 | 114 |
-| Default theme, Cart block, older versions, 1280 x 900 | WooCommerce 9.9.5, WordPress 6.8.13, PHP 7.4.33 | 132 |
+| Default theme, Cart block, 1280 x 900 | WooCommerce 11.4.1, WordPress 7.2, PHP 8.3.38 | 144 |
+| Default theme, Cart block, 390 x 844 with touch | WooCommerce 11.4.1, WordPress 7.2, PHP 8.3.38 | 127 |
+| Storefront theme, `[woocommerce_cart]` page, 1280 x 900 | WooCommerce 11.4.1, WordPress 7.2, PHP 8.3.38 | 126 |
+| Default theme, Cart block, older versions, 1280 x 900 | WooCommerce 9.9.5, WordPress 6.8.13, PHP 7.4.33 | 144 |
 
 They cover:
 
 - the button and the quote page for a visitor, a customer and an administrator with each choice of who can make quotes, and with an empty cart
 - every row of the paper against the cart's own numbers, to the cent, with a variation, a coupon, a fee, shipping, one tax, two taxes, and prices with and without tax in them
+- a staff discount with tax inside the prices and with tax on top of them, and a cart that needs shipping but has no rate
+- two things that other plugins do, imitated in the test shop: an old price shown struck through, and a shop closed to visitors, who must not get the quote page either
 - a discount, a note, a total and a price posted by hand as a visitor and as a customer, saving without a valid security token, and twelve addresses where they could look for a stored quote
 - two and ten quotes saved together, and a counter that is set back or missing
 - the PDF of a cart with 40 items on A4 and on Letter, and the A4 one again with the browser's own header and footer lines switched on
@@ -107,7 +110,7 @@ They cover:
 
 Uploading the zip, uploading it again over the first one, and activating the single file each worked once in WordPress 7.2.
 
-Not tested: Safari, Firefox, real phones, real printers, screen readers, a live shop, MySQL (the test shop keeps its data in SQLite), other plugins, and languages other than English.
+Not tested: Safari, Firefox, real phones, real printers, screen readers, a live shop, MySQL (the test shop keeps its data in SQLite), page caches, a network of several sites, other plugins, currencies other than the US dollar, and languages other than English.
 
 ## Limits
 
@@ -115,9 +118,10 @@ Not tested: Safari, Firefox, real phones, real printers, screen readers, a live 
 - A quote does not turn into an order.
 - When "Everyone" may make quotes, any visitor with a filled cart can add to the list. Choose "Logged-in users" if that is a worry.
 - Stored quotes hold customer names. Delete old ones from the list. They are not part of WordPress's own export and erase tools for personal data.
-- A staff discount comes off the total. The tax is not worked out again.
+- A staff discount comes off the total. A tax inside the prices gets smaller by the same share. A tax on top of the prices stays as it was, and the paper says "Discount (after tax)".
+- Tax and shipping are the cart's own, worked out for the address that is entered there. For a customer somewhere else, change that address first.
 - With several taxes and a fee or shipping, the older cart page can show its single tax line one cent differently. The quote uses the amount that an order would get.
-- An old quote keeps its texts and amounts, but it always shows today's logo and accent colour.
+- An old quote keeps its texts and amounts, but it always shows today's logo, accent colour, date format and site language.
 - Products without a category stand under the name of the shop's default category, such as "Uncategorized".
 - The quote page needs a browser from 2024 or later. The page numbers need Chrome or Edge from late 2024. In another browser the date and the web address can appear on the paper: switch off headers and footers in its print window.
 - All texts can be translated, but no translation is included.

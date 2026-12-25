@@ -1,5 +1,5 @@
 // Checks the plugin from the outside, in throwaway shops. Prints one PASS or FAIL line per check; the exit code is 1 if anything failed.
-//   node check.cjs                   every part, three shops at the same time (about five minutes)
+//   node check.cjs                   every part, three shops at the same time (about six minutes)
 //   node check.cjs desktop:amounts   one part     node check.cjs classic   all parts of one setup
 // Needs Playwright with Edge (PLAYWRIGHT=<folder of the package>) and pdftotext (PDFTOTEXT=<path>, or on the PATH).
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -13,11 +13,13 @@ const setups = {
   old: { woo: '9.9.5', wp: '6.8', php: '7.4' },
 };
 
-// Test-only: runs PHP in the shop, a fee, and item details on several lines. WordPress writes notices to debug.log.
+// Test-only: runs PHP in the shop, a fee, item details on several lines, and what other plugins do: a price struck through, no entry for visitors. WordPress writes notices to debug.log.
 const helper = `<?php
 add_action('wp_loaded', function () { if (isset($_GET['t_php'])) { header('Content-Type: text/plain'); eval(base64_decode($_POST['code'])); exit; } }, 98);
 add_action('woocommerce_cart_calculate_fees', function ($cart) { if (get_option('t_fee')) { $cart->add_fee('Potting & soil', 15, true); } });
-add_filter('woocommerce_get_item_data', function ($data, $line) { if (get_option('t_details') && $line['product_id'] % 3 === 0) { foreach (array('Pot', 'Stand', 'Card') as $k) { $data[] = array('key' => $k, 'value' => 'Clay & cork'); } } return $data; }, 10, 2);`;
+add_filter('woocommerce_get_item_data', function ($data, $line) { if (get_option('t_details') && $line['product_id'] % 3 === 0) { foreach (array('Pot', 'Stand', 'Card') as $k) { $data[] = array('key' => $k, 'value' => 'Clay & cork'); } } return $data; }, 10, 2);
+add_filter('woocommerce_cart_item_price', function ($html) { return get_option('t_sale') ? wc_format_sale_price(80, 64) : $html; });
+add_action('template_redirect', function () { if (get_option('t_private') && !is_user_logged_in()) { wp_die('Members only', '', array('response' => 403)); } });`;
 const steps = [
   { step: 'writeFile', path: '/wordpress/wp-content/mu-plugins/t-check.php', data: helper },
   { step: 'defineWpConfigConsts', consts: { WP_DEBUG: true, WP_DEBUG_LOG: true, WP_DEBUG_DISPLAY: false } },
@@ -110,6 +112,8 @@ const parts = {
     await s.php(`update_option('cartquote_button', 'Print an <i>offer</i> & go');`); await s.openCart();
     const text = await s.frame().locator('.cartquote a').first().innerText();
     check('the button text comes from the settings, HTML in it is dropped', /^print an offer & go$/i.test(text), text);
+    await s.php(`update_option('t_private', 1);`); const shut = await s.get('/?cart-quote=new');
+    check('a plugin that keeps visitors out of the shop keeps them out of the quote page too', shut.status === 403 && /Members only/.test(shut.text) && !/cartquote-paper/.test(shut.text), shut.text.slice(0, 200));
   },
 
   // The money in the paper against the cart's own numbers, and what is typed.
@@ -179,6 +183,36 @@ const parts = {
     check('no text is smaller than 12 px and the fields have 16 px', small >= 12 && (await s.frame().evaluate(() => [...document.querySelectorAll('.cartquote-fields input:not([type=checkbox])')].every(e => getComputedStyle(e).fontSize === '16px'))), small);
     const left = await s.cart(), ordersAfter = await orders(), essence = c => [c.items_count, c.coupons.map(x => x.code), c.totals.total_price];
     check(`the cart (${essence(left).join(', ')}) and the orders (${ordersAfter}) are as before`, left.items_count === 10 && same(essence(left), essence(cart)) && ordersAfter === ordersBefore, JSON.stringify([essence(cart), essence(left), ordersBefore, ordersAfter]));
+
+    // A staff discount and the tax. Everything in this cart has the same two rates, 5.75 % and 1.75 %, so the tax inside a smaller total is easy to work out another way.
+    await s.user('admin'); await s.few(); await s.php(`WC()->cart->apply_coupon('welcome10');`);
+    const cut = async typed => { await s.quote(); await s.field('discount').fill(typed); await s.frame().waitForFunction(() => /Discount/.test(document.querySelector('main').innerText), null, { timeout: 15000 }); return (await s.paper()).rows.slice(4).map(r => [r[0], cents(r[1])]); };
+    const due = Number((await s.cart()).totals.total_price), names = r => r.map(x => x[0]).join('|'), near = (got, rate) => Math.abs(got - (due - 6000) * rate / 107.5) <= 1;
+    let r = await cut('60');
+    check('two taxes in the prices, discount 60: both taxes are those of the smaller total', names(r) === 'Discount|Includes State tax|Includes County tax|Total' && r[0][1] === -6000 && near(r[1][1], 5.75) && near(r[2][1], 1.75) && r[3][1] === due - 6000, JSON.stringify([due, r]));
+    await tax('yes', 'yes', 'incl', 'single'); r = await cut('60');
+    check('tax in the prices, discount 60: the tax is that of the smaller total', names(r) === 'Discount|Includes Tax|Total' && r[0][1] === -6000 && near(r[1][1], 7.5) && r[2][1] === due - 6000, JSON.stringify([due, r]));
+    r = await cut('999999'); check('tax in the prices, everything taken off: no tax is left', same(r, [['Discount', -due], ['Includes Tax', 0], ['Total', 0]]), JSON.stringify(r));
+    await tax('yes', 'no', 'excl', 'single'); const top = (await s.cart()).totals; r = await cut('60');
+    check('tax on top of the prices, discount 60: the tax stays and the paper says "Discount (after tax)"', Number(top.total_tax) > 0 && same(r, [['Tax', Number(top.total_tax)], ['Discount (after tax)', -6000], ['Total', Number(top.total_price) - 6000]]), JSON.stringify([top, r]));
+
+    // The cart needs shipping, but has no rate for it.
+    await tax('no', 'no', 'excl', 'single'); let kept;
+    for (const [why, code] of [
+      ['the shop waits for an address', `update_option('woocommerce_shipping_cost_requires_address', 'yes');`],
+      ['no shipping zone fits', `update_option('woocommerce_shipping_cost_requires_address', 'no'); $z = new WC_Shipping_Zone(0); foreach ($z->get_shipping_methods() as $m) { $z->delete_shipping_method($m->instance_id); } $z = new WC_Shipping_Zone(); $z->set_zone_name('Canada'); $z->add_location('CA', 'country'); $z->save(); $z->add_shipping_method('flat_rate'); WC_Cache_Helper::get_transient_version('shipping', true);`],
+    ]) {
+      await s.php(code); await s.quote(); p = await s.paper(); const [row, sum] = p.rows.slice(-2);
+      check(`${why}: "Shipping: Not included" is right above the total`, same(row, ['Shipping', 'Not included']) && cents(sum[1]) === Number((await s.cart()).totals.total_price), JSON.stringify(p.rows));
+      await s.frame().getByLabel('Hide line prices').check(); kept = await s.save();
+      check(`${why}, line prices hidden and saved: the row is still there, the total is the only money`, /Shipping\s+Not included\s+Total/.test(kept.text) && money((await s.paper()).page).join() === sum[1], kept.text);
+    }
+    await s.quote(await s.php(`echo get_posts(array('post_type' => 'cartquote', 'post_status' => 'any', 'title' => '${kept.number}', 'fields' => 'ids'))[0];`));
+    check('the stored quote says so too', (await s.paper()).text === kept.text, (await s.paper()).text);
+    await s.fill([[s.ids.care[0], 3]]); await s.quote();
+    check('only a service in the cart: not a word about shipping', !/Shipping/.test((await s.paper()).text), (await s.paper()).text);
+    await s.php(`update_option('t_sale', 1);`); await s.quote(); p = await s.paper();
+    check('an old price that another plugin shows struck through stays off the paper', p.items.length === 1 && p.items[0][2] === '$64.00', JSON.stringify(p.items));
   },
 
   // The rules for the paper: groups by category, space for a signature, no line prices.
