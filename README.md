@@ -33,6 +33,7 @@ Small, tested demos: spreadsheets that do the math, a Power BI report, plus Pyth
 | [startup-financial-model](startup-financial-model) | Excel: five-year financial model for a made-up coffee roaster, with the P&L, cash flow and balance sheet linked by formulas, a Base / Low / High switch, break-even year and funding need, recalculated in Excel for every scenario and matched to the cent against Python, with a balance check of 0 in every year |
 | [booking-tools-research](booking-tools-research) | Web research in Excel: 20 online booking tools compared for a made-up hair salon, 100 answers with the link, date and how each was read, a clear pick on the first sheet, and 14 open questions listed instead of guessed |
 | [websites](websites) | Two hand-coded websites in plain HTML, CSS and JavaScript: a five-page site for a made-up office plant company (pick your light and see plants that suit it, a quote form that checks each field) and a one-page site for a made-up staff rota app with a rota you can click |
+| [explainer-videos](explainer-videos) | Two short videos that work with the sound off: a 33-second product tour with the real app running in it, and a 47-second explainer about phishing emails |
 
 More demos (spreadsheets and Python) are in [portfolio-demos](https://github.com/jinu041/portfolio-demos).
 
