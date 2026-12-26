@@ -471,7 +471,7 @@ h1,h2,p,dl,dd{margin:0}
 	<?php if ( $stored ) : ?>
 <div class="cartquote-bar cartquote-actions"><button type="button" onclick="print()"><?php esc_html_e( 'Save as PDF', 'cart-quote' ); ?></button> <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=cartquote' ) ); ?>"><?php esc_html_e( 'Back to quotes', 'cart-quote' ); ?></a></div>
 	<?php else : ?>
-<form class="cartquote-bar" autocomplete="off" data-number="<?php echo esc_attr( $quote['number'] ); ?>" data-title="<?php echo esc_attr( cartquote_title( $quote ) ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'cart-quote' ); ?>" data-failed="<?php esc_attr_e( 'That did not work. Check your connection and try again.', 'cart-quote' ); ?>">
+<form class="cartquote-bar" autocomplete="off" data-number="<?php echo esc_attr( $quote['number'] ); ?>" data-title="<?php echo esc_attr( cartquote_title( $quote ) ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'cart-quote' ); ?>" data-failed="<?php esc_attr_e( 'The quote is not saved yet. Your text is still here, so please try again in a moment.', 'cart-quote' ); ?>">
 	<?php wp_nonce_field( 'woocommerce-cartquote', 'cartquote_nonce', false ); ?>
 	<div class="cartquote-fields">
 		<label><?php esc_html_e( 'Customer name', 'cart-quote' ); ?><input name="cartquote[name]" maxlength="100"></label>
