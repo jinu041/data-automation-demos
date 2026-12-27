@@ -46,7 +46,7 @@ The six game scenes, the map and the two group pictures were made for this sampl
 
 ## What was tested, and how
 
-Tested in December 2026 on the WordPress version Playground serves as "latest" (7.1), PHP 8.3, in Microsoft Edge without a window, with `WP_DEBUG` on:
+Tested in December 2026 on the WordPress version Playground serves as "latest" (7.2), PHP 8.3, in Microsoft Edge without a window, with `WP_DEBUG` on:
 
 - Uploading the file and switching it on creates 13 pages (7 plus one per game). All 459 blocks pass WordPress' own block validation.
 - Every internal link opens, every picture loads, and the home page asks no outside server for anything.
