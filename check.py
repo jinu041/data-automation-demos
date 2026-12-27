@@ -11,7 +11,7 @@ from urllib.parse import unquote, urlsplit
 FOOTER = "Demo site. The business is made up."
 LIMIT = 80 * 1024
 PHONE = re.compile(r"\+?\d[\d ().-]{7,}\d|\(\d{3}\) ?\d{3}-\d{4}")
-PHONE_OK = re.compile(r"1?(\d{3})?55501\d\d|1?555\d{3}01\d\d")
+PHONE_OK = re.compile(r"1?(\d{3})?55501\d\d|1?555\d{3}01\d\d|(44|0)1632960\d{3}")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 CSS_URL = re.compile(r"url\(\s*['\"]?([^'\")]+)|@import\s+['\"]([^'\"]+)")
 
