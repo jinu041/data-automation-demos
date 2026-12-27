@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duskrow: rooms for your crew</title>
+<meta name="description" content="Ask for rooms for a working crew in four short steps, and see the request arrive on the team's list.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231c3140' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23ffc24b' d='M4 9h6v9H4zM22 9h6v9h-6z'/%3E%3Cpath fill='%232d4658' d='M13 9h6v9h-6z'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#16232e;--soft:#51616d;--line:#c9d3da;--wash:#f2f5f7;--dusk:#1c3140;--unlit:#2d4658;--lit:#ffc24b;--go:#0a6a55;--bad:#a8261c}
+*{box-sizing:border-box;margin:0}
+body{font:400 1.03rem/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff}
+h1,h2{font-weight:700;line-height:1.08;letter-spacing:-.012em;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.page{display:grid;grid-template-columns:minmax(0,1fr) 470px;min-height:100vh}
+.ask{padding:0 64px 56px;max-width:900px;width:100%;justify-self:end}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;margin-bottom:44px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:1.3rem;letter-spacing:-.01em}
+.logo svg{width:44px;height:26px}
+header p{color:var(--soft)} a{color:inherit;text-underline-offset:4px} header a{color:var(--ink);font-weight:640;white-space:nowrap}
+h1{font-size:clamp(2.1rem,4vw,3.15rem)}
+.lead{margin:14px 0 32px;color:var(--soft);font-size:1.14rem;max-width:35em}
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:34px}
+.steps li{border-top:4px solid var(--line);padding-top:9px;color:var(--soft);font-weight:560;font-size:.96rem}
+.steps li.on{border-color:var(--go);color:var(--ink)} .steps li.past{border-color:var(--ink)}
+h2{font-size:1.55rem;margin-bottom:22px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px}
+.f label,legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
+.f small{display:block;color:var(--soft);font-size:.92rem;margin-top:5px}
+input:not([type=radio]):not([type=checkbox]),select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid #8b9ba6;border-radius:4px;background:#fff}
+textarea{min-height:84px;resize:vertical}
+:is(input,select,textarea,button,a):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+fieldset{border:0;padding:0;min-width:0}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick label{display:flex;align-items:center;gap:9px;border:1.5px solid #8b9ba6;border-radius:4px;padding:11px 14px;font-weight:500;margin:0;cursor:pointer}
+.pick label:has(:checked){border-color:var(--go);background:#e8f3f0;box-shadow:inset 0 0 0 1px var(--go)}
+.pick input{accent-color:var(--go);width:18px;height:18px;margin:0}
+.wide{grid-column:1/-1}
+.err{color:var(--bad);font-weight:600;font-size:.94rem;margin-top:5px}
+.bad{border-color:var(--bad)!important;box-shadow:inset 0 0 0 1px var(--bad)}
+.go{display:flex;align-items:center;gap:20px;margin-top:32px}
+.btn{border:0;border-radius:4px;background:var(--go);color:#fff;font-weight:680;padding:14px 26px;cursor:pointer}
+.btn:hover{background:#075141}
+.back{background:none;border:0;padding:12px 0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.keep{color:var(--soft);font-size:.94rem;margin-left:auto}
+.sum{display:grid;grid-template-columns:1fr;border-top:1px solid var(--line)}
+.sum div{display:grid;grid-template-columns:11em minmax(0,1fr) auto;gap:4px 16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.sum dt{color:var(--soft)} .sum dd{margin:0;font-weight:560} dd,td,.lead{overflow-wrap:anywhere}
+.stay{background:var(--dusk);color:#fff;padding:46px 44px 40px;display:flex;flex-direction:column}
+.stay h2{font-size:2.15rem;margin:8px 0 22px}
+.stay .k{color:#b9cbd6;font-weight:560}
+.stay dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin-bottom:34px}
+.stay dt{color:#b9cbd6}.stay dd{margin:0;font-weight:560}
+.win{display:grid;gap:9px 8px;margin-top:auto;align-items:center}
+.win i{display:block;aspect-ratio:3/4;border-radius:2px;background:var(--unlit)}
+.win i.on{background:var(--lit)}
+.win span{font-size:.84rem;color:#b9cbd6;font-variant-numeric:tabular-nums}
+.cap{text-wrap:balance;margin-top:18px;color:#d5e0e7;font-size:.97rem}
+.done h1{margin-bottom:12px} .ref{font-weight:700}
+.next{list-style:none;padding:0;margin:28px 0 0;border-top:1px solid var(--line)}
+.next li{padding:15px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:9.5em 1fr;gap:16px}
+.next b{font-weight:640}
+h2:focus,h1:focus,.done:focus{outline:0}
+footer{padding:26px 64px 30px;border-top:1px solid var(--line);color:var(--soft);font-size:.95rem;display:flex;flex-wrap:wrap;gap:6px 26px}
+footer a{color:var(--ink);font-weight:600}
+noscript p{border:2px solid var(--bad);border-radius:4px;padding:14px 18px;margin-bottom:28px;font-weight:600}
+/* the team's list */
+.team{padding:40px 64px 56px;max-width:1360px;margin:auto;min-height:88vh}
+.team .lead{margin:10px 0 26px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button{border:1.5px solid #8b9ba6;border-radius:4px;background:#fff;padding:8px 14px;font-weight:560;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--dusk);border-color:var(--dusk);color:#fff}
+.news{min-height:1.5em;margin-bottom:10px;font-weight:600;color:var(--go)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:15px 22px 15px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{border-bottom:3px solid var(--dusk);padding-top:0} th:first-child{width:41%}
+td small{display:block;color:var(--soft);font-size:.94rem}
+.tag{display:inline-block;border-radius:3px;padding:3px 10px;font-weight:640;font-size:.92rem}
+.New{background:#ffe2a1}.Quoted{background:#d9e9f7}.Booked{background:#cfeadf}.Lost{background:#e6e6e8}
+.late{color:var(--bad);font-weight:700}
+.act{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.act button{border:1.5px solid var(--go);color:var(--go);background:#fff;border-radius:4px;padding:7px 11px;font-size:.93rem;font-weight:600;cursor:pointer}
+.act button:hover{background:#e8f3f0}
+dialog{border:0;border-radius:6px;padding:28px 30px 24px;width:min(620px,calc(100vw - 28px));margin:auto;color:var(--ink);box-shadow:0 18px 60px #0006}
+dialog::backdrop{background:#16232eb3}
+dialog h2{margin-bottom:6px} dialog .f{margin-top:16px} dialog textarea{min-height:345px} dialog .go{margin-top:20px}
+@media(max-width:900px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .ask{padding:0 20px 34px;justify-self:stretch}
+ header{flex-wrap:wrap;gap:4px 20px;padding:14px 0;margin-bottom:24px} header p{font-size:.95rem}
+ .lead{margin:10px 0 22px;font-size:1.05rem}
+ .steps{gap:6px;margin-bottom:24px} .steps li{font-size:.84rem;padding-top:7px}
+ .g{grid-template-columns:1fr 1fr;gap:16px 14px} .f.full{grid-column:1/-1}
+ .go{flex-wrap:wrap;margin-top:24px} .btn{width:100%} .keep{margin-left:0}
+ .stay{padding:24px 20px 28px} .stay h2{font-size:1.6rem;margin:4px 0 16px} .stay dl{display:none}
+ footer{padding:22px 20px 28px} .team{padding:26px 20px 36px}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} table,thead,tbody,td{display:block} tr{display:flex;flex-direction:column;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)} td{border:0;padding:3px 0} td:first-child:not([colspan]){display:contents} .act{order:9}
+ dialog{padding:22px 18px 18px} dialog textarea{min-height:230px}
+ .sum div{grid-template-columns:minmax(0,1fr) auto} .sum dt{grid-column:1/-1} .next li{grid-template-columns:1fr;gap:2px}
+}
+@media(max-width:389px){.g{grid-template-columns:minmax(0,1fr)} .steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="page" id="site">
+<main class="ask" id="ask">
+<header><span class="logo"><svg viewBox="0 0 44 26" aria-hidden="true"><path fill="#1c3140" d="M0 0h44v26H0z"/><path fill="#ffc24b" d="M5 6h9v14H5zM30 6h9v14h-9z"/><path fill="#2d4658" d="M17.5 6h9v14h-9z"/></svg>Duskrow</span><p>Rather talk? <a href="tel:+441632960144">01632 960 144</a></p></header>
+<noscript><p>This form needs JavaScript. Please call 01632 960 144 instead.</p></noscript>
+<form id="f" novalidate>
+ <h1>Rooms for your crew</h1>
+ <p class="lead">Tell us about the job. You get rooms, one price and one invoice for everybody, by the end of the next working day.</p>
+ <ol class="steps" id="steps"><li>The stay</li><li>The crew</li><li>The company</li><li>Check and send</li></ol>
+
+ <section data-s="0"><h2 tabindex="-1">Where, when and how many</h2>
+ <div class="g">
+  <div class="f full"><label for="site_">Work site or postcode</label><input id="site_" name="site" required data-e="Type the site or its postcode"></div>
+  <div class="f full"><label for="drive">Longest drive to work</label><select id="drive" name="drive"><option>15 minutes</option><option selected>25 minutes</option><option>40 minutes</option><option>Any distance</option></select></div>
+  <div class="f"><label for="from">First night</label><input id="from" name="from" type="date" required data-e="Choose the first night"></div>
+  <div class="f"><label for="to">Last night</label><input id="to" name="to" type="date" required data-e="Choose the last night"><small id="len"></small></div>
+  <div class="f"><label for="people">People</label><input id="people" name="people" type="number" min="1" max="200" inputmode="numeric" required data-e="Type a number from 1 to 200"></div>
+  <div class="f"><label for="rooms">Rooms</label><input id="rooms" name="rooms" type="number" min="1" max="100" inputmode="numeric" required data-e="Type a number from 1 to 100"></div>
+  <fieldset class="f full"><legend>Nights each week</legend><div class="pick"><label><input type="radio" name="week" value="7 nights" checked>7 nights</label><label><input type="radio" name="week" value="Monday to Friday">Monday to Friday, 4 nights</label></div></fieldset>
+  <fieldset class="f full"><legend>Sharing</legend><div class="pick"><label><input type="radio" name="share" value="One person per room" checked>One per room</label><label><input type="radio" name="share" value="Sharing is fine">Sharing is fine</label></div></fieldset>
+ </div></section>
+
+ <section data-s="1" hidden><h2 tabindex="-1">What the crew needs</h2>
+ <div class="g">
+  <div class="f"><label for="vans">Vans to park</label><input id="vans" name="vans" type="number" min="0" max="100" value="0" inputmode="numeric" required data-e="Type 0 if there are none"></div>
+  <div class="f"><label for="cars">Cars to park</label><input id="cars" name="cars" type="number" min="0" max="100" value="0" inputmode="numeric" required data-e="Type 0 if there are none"></div>
+  <fieldset class="f full"><legend>Shifts</legend><div class="pick"><label><input type="radio" name="shift" value="Days" checked>Days</label><label><input type="radio" name="shift" value="Nights">Nights</label><label><input type="radio" name="shift" value="Days and nights">Both</label></div></fieldset>
+  <fieldset class="f full"><legend>Arrival</legend><div class="pick"><label><input type="radio" name="arrive" value="Everyone on the first night" checked>All together</label><label><input type="radio" name="arrive" value="On different days">On different days</label></div></fieldset>
+  <fieldset class="f wide"><legend>Must have</legend><div class="pick"><label><input type="checkbox" name="must" value="Kitchen">Kitchen</label><label><input type="checkbox" name="must" value="Washing machine">Washing machine</label><label><input type="checkbox" name="must" value="Drying space for work clothes">Drying space</label><label><input type="checkbox" name="must" value="Ground-floor room">Ground-floor room</label></div></fieldset>
+  <div class="f wide"><label for="note">Anything else (optional)</label><textarea id="note" name="note"></textarea></div>
+ </div></section>
+
+ <section data-s="2" hidden><h2 tabindex="-1">Who the quote goes to</h2>
+ <div class="g">
+  <div class="f wide"><label for="company">Company</label><input id="company" name="company" autocomplete="organization" required data-e="Type the company name"></div>
+  <div class="f full"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required data-e="Type your name"></div>
+  <div class="f full"><label for="role">Your role (optional)</label><input id="role" name="role" autocomplete="organization-title"></div>
+  <div class="f full"><label for="mail">Work email</label><input id="mail" name="mail" type="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" autocomplete="email" required data-e="Type a full email address"></div>
+  <div class="f full"><label for="tel">Phone</label><input id="tel" name="tel" type="tel" autocomplete="tel" required data-e="Type a number we can call"></div>
+  <div class="f full"><label for="po">PO number (optional)</label><input id="po" name="po"><small>You can add it later.</small></div>
+  <fieldset class="f full"><legend>Invoice</legend><div class="pick"><label><input type="radio" name="bill" value="One invoice per month" checked>Monthly</label><label><input type="radio" name="bill" value="One invoice for the whole stay">Whole stay</label></div></fieldset>
+ </div></section>
+
+ <section data-s="3" hidden><h2 tabindex="-1">Is this right?</h2><dl class="sum" id="sum"></dl></section>
+
+ <div class="go"><button class="btn" id="next">Next: the crew</button><button type="button" class="back" id="back" hidden>Back</button><span class="keep">What you type is kept if your signal drops.</span></div>
+</form>
+
+<section class="done" id="done" hidden tabindex="-1">
+ <h1>Your request is in</h1>
+ <p class="lead">Reference <span class="ref" id="ref"></span>. A copy is on its way to <b id="cc"></b>.</p>
+ <ul class="next" id="after"></ul>
+ <p class="go"><a class="btn" style="color:#fff;text-decoration:none" href="#requests">See it on the team's list</a></p>
+</section>
+</main>
+
+<aside class="stay" aria-live="polite">
+ <p class="k" id="k">Your request so far</p>
+ <h2 id="big"></h2>
+ <dl id="facts"></dl>
+ <div class="win" id="win" aria-hidden="true"></div>
+ <p class="cap" id="cap"></p>
+</aside>
+</div>
+
+<main class="team" id="requests" hidden>
+ <h1 tabindex="-1">Room requests</h1>
+ <p class="lead">What the Duskrow team sees. A request sent from the form lands here with everything needed to answer it.</p>
+ <div class="tabs" id="tabs"></div>
+ <p class="news" id="news" role="status"></p>
+ <table><thead><tr><th>Request</th><th>Rooms and dates</th><th>Work site</th><th>Answer</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+ <button type="button" class="back" id="reset">Start again with the three examples</button>
+</main>
+
+<footer><p>Demo site. The business is made up.</p><p>Nothing is sent. What you type stays in this browser.</p><a id="swap" href="#requests">See the team's list</a></footer>
+
+<dialog id="say" aria-labelledby="sayh"><form method="dialog">
+ <h2 id="sayh"></h2><p id="sayto"></p>
+ <div class="f" id="ask1"><label for="val" id="vall"></label><input id="val" required></div>
+ <div class="f"><label for="msg">Message</label><textarea id="msg"></textarea></div>
+ <div class="go"><button class="btn" value="send">Send</button><button class="back" value="" formnovalidate>Cancel</button><span class="keep">Demo: nothing is really sent.</span></div>
+</form></dialog>
+
+<script>
+const $=q=>document.querySelector(q),f=$('#f'),S=[...f.querySelectorAll('[data-s]')];
+const get=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch{return d}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
+const day=v=>new Date(v+'T12:00'),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),plus=(d,n)=>{d=new Date(d);d.setDate(d.getDate()+n);return d};
+const fmt=(d,o)=>d.toLocaleDateString('en-GB',o||{day:'numeric',month:'long',year:'numeric'}),dm=d=>fmt(d,{day:'numeric',month:'short'}),wd=d=>fmt(d,{weekday:'long',day:'numeric',month:'long'});
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pl=(n,w)=>n+' '+w+(n==1?'':'s'),MAX=730;
+const nights=o=>o.from&&o.to?Math.round((day(o.to)-day(o.from))/864e5)+1:0;
+const span=n=>n<=0?'':n%7?(n<7?pl(n,'night'):pl(Math.floor(n/7),'week')+' and '+pl(n%7,'night')):pl(n/7,'week');
+/* nights somebody sleeps there: every night, or Monday to Thursday night only */
+const slept=o=>{let k=0;for(let i=Math.min(nights(o),MAX)-1;i>=0;i--){const w=plus(day(o.from),i).getDay();k+=o.week=='7 nights'||w>0&&w<5}return k*o.rooms};
+const po=o=>o.po?(/^po\b/i.test(o.po)?', ':', PO ')+o.po:'',wk=o=>o.week=='7 nights'?'7 nights a week':o.week;
+const workday=d=>{do d=plus(d,1);while(d.getDay()%6==0);d.setHours(17,0,0,0);return d};
+
+/* the form */
+let at=0;
+const data=()=>({...Object.fromEntries(new FormData(f)),must:new FormData(f).getAll('must')});
+$('#from').min=iso(new Date());
+function paint(){const o=data(),n=nights(o),r=+o.rooms||0,w=Math.ceil(Math.max(n,0)/7),ok=r&&n>0;
+ $('#len').textContent=n>0?'That is '+span(n)+'.':'';
+ $('#big').textContent=ok?pl(r,'room')+' for '+span(n):r?pl(r,'room'):'Nothing yet';
+ $('#facts').innerHTML=[['Site',o.site],['First night',o.from&&fmt(day(o.from))],['Last night',o.to&&fmt(day(o.to))],['People',o.people]].filter(x=>x[1]).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
+ const C=Math.min(Math.max(r,1),24),R=Math.min(Math.max(w,1),16),W=$('#win');
+ W.style.gridTemplateColumns=`auto repeat(${C},minmax(0,1fr))`;
+ let h='';for(let y=0;y<R;y++)h+=`<span>wk ${y+1}</span>`+`<i class="${ok?'on':''}"></i>`.repeat(C);W.innerHTML=h;
+ $('#cap').textContent=ok?`Each lit window is one room for one week.${r>24||w>16?' The first 24 rooms and 16 weeks are drawn.':''} ${pl(slept(o),'night')} in all.`:'Windows light up here as you fill in rooms and dates.';
+ put('duskrow-draft',o)}
+const why=e=>e.id=='from'&&e.value&&e.value<e.min?'That night has already passed':e.id=='to'&&e.value&&e.value<$('#from').value?'The last night is before the first night':e.id=='to'&&nights(data())>MAX?'For more than two years, please call us':e.checkValidity()?'':e.dataset.e;
+function check(){let first;S[at].querySelectorAll('[required]').forEach(e=>{const t=why(e);let p=$('#'+e.id+'_e');
+  if(t&&!p){p=document.createElement('p');p.className='err';p.id=e.id+'_e';e.after(p);e.setAttribute('aria-describedby',p.id)}
+  if(t){p.textContent=t;first=first||e}else if(p){p.remove();e.removeAttribute('aria-describedby')}
+  e.classList.toggle('bad',!!t);e.setAttribute('aria-invalid',!!t)});if(first)first.focus();return!first}
+function show(i,move){at=i;S.forEach((s,k)=>s.hidden=k!=i);[...$('#steps').children].forEach((l,k)=>{l.className=k==i?'on':k<i?'past':'';k==i?l.setAttribute('aria-current','step'):l.removeAttribute('aria-current')});
+ $('#next').textContent=['Next: the crew','Next: the company','Next: check','Send the request'][i];$('#back').hidden=!i;
+ if(i==3){const o=data(),L=[['Rooms',`${pl(+o.rooms,'room')}, ${o.share.toLowerCase()}`,0],['People',o.people,0],['Dates',`${fmt(day(o.from))} to ${fmt(day(o.to))} (${span(nights(o))}, ${wk(o)})`,0],['Work site',`${o.site}, ${o.drive.toLowerCase()} away${o.drive=='Any distance'?'':' at most'}`,0],['Parking',`${pl(+o.vans,'van')}, ${pl(+o.cars,'car')}`,1],['Shifts',o.shift,1],['Arrival',o.arrive,1],['Must have',o.must.join(', ')||'Nothing special',1],['Anything else',o.note,1],['Company',o.company,2],['Quote goes to',`${o.name}, ${o.mail}, ${o.tel}`,2],['Invoice',o.bill+po(o),2]];
+  $('#sum').innerHTML=L.filter(x=>x[1]).map(([a,b,s])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd><button type="button" class="back" style="padding:0" data-go="${s}" aria-label="Change ${a.toLowerCase()}">Change</button></div>`).join('')}
+ if(move){f.scrollIntoView();S[i].querySelector('h2').focus({preventScroll:true})}}
+f.addEventListener('input',paint);
+f.addEventListener('submit',e=>{e.preventDefault();if(at<3){if(check())show(at+1,true);return}
+ const o=data();o.n=Math.max(1040,...L.map(x=>x.n))+1;o.due=+workday(new Date());o.status='New';L.unshift(o);put('duskrow-list',L);put('duskrow-draft',null);
+ $('#ref').textContent='R-'+o.n;$('#cc').textContent=o.mail;
+ $('#after').innerHTML=[[wd(new Date(o.due))+', 17:00','You have our answer: rooms, one price and the terms in writing.'],[o.rooms>1?`If ${o.rooms} rooms are too many`:'If the room is taken',`We offer ${o.rooms>1?'a split over two houses, ':''}other dates or a place on the waiting list. You choose.`],['If plans change','Reply to the email with your reference. No need to fill this in again.']].map(([a,b])=>`<li><b>${esc(a)}</b><span>${b}</span></li>`).join('');
+ $('#k').textContent='Your request';f.hidden=true;$('#done').hidden=false;scrollTo(0,0);$('#done').focus()});
+$('#back').onclick=()=>show(at-1,true);
+$('#sum').onclick=e=>{const b=e.target.closest('[data-go]');if(b)show(+b.dataset.go,true)};
+for(const[k,v]of Object.entries(get('duskrow-draft',{}))){if(k=='must')v.forEach(m=>{const c=f.querySelector(`[name=must][value="${CSS.escape(m)}"]`);if(c)c.checked=true});else if(f.elements[k])f.elements[k].value=v}
+
+/* the team's list: three made-up requests, dated from today so they never look old */
+const seeds=()=>{const T=new Date(),x=(n,status,company,name,role,rooms,people,a,w,site,vans,shift,said)=>({n,status,company,name,role,rooms,people,from:iso(plus(T,a)),to:iso(plus(T,a+w*7-1)),site,vans,cars:1,shift,week:'7 nights',drive:'25 minutes',must:[],bill:'One invoice per month',mail:name.split(' ')[0].toLowerCase()+'@example.com',due:+workday(plus(T,-5)),said,on:said&&iso(plus(T,-2))});
+ return[x(1040,'New','Example Cladding Ltd','Tom Ellis','Site manager',5,8,10,4,'Retail park, LE3',3,'Days'),x(1039,'Quoted','Example Civils Ltd','Priya Nair','Planner',6,10,21,4,'Bypass works, BS20',3,'Days','Quote sent'),x(1038,'Booked','Example Rail Crew','Owen Hart','Contracts manager',20,20,14,2,'Depot, DY5',5,'Nights','Quote sent')]};
+let L=get('duskrow-list',null)||seeds(),pick='All',cur;
+const when=o=>`${dm(day(o.from))} to ${fmt(day(o.to),{day:'numeric',month:'short',year:'numeric'})}`,rm=o=>pl(+o.rooms,'room'),near=o=>o.drive=='Any distance'?'near '+o.site:`within ${o.drive} of ${o.site}`;
+const SAY={
+ quote:{b:'Send a quote',said:'Quote sent',l:'Price per room and night, £',t:'number',v:()=>'',m:(o,v)=>{const p=+v||0,g=x=>x.toLocaleString('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:x%1?2:0});return`We can house your crew of ${o.people} ${near(o)}.\n\n${rm(o)}, ${when(o)} (${span(nights(o))}, ${wk(o)})\n${p?`${g(p)} per room and night, ${g(p*slept(o))} for all ${slept(o)} nights, before VAT`:'[type the price above]'}\n${o.bill}${po(o)}\n\nReply "yes" and the rooms are yours. We hold them for you until ${wd(plus(new Date(),3))}.`}},
+ wait:{b:'Waiting list',said:'Waiting list offered',m:o=>`We do not have ${rm(o)} free ${near(o)} for ${when(o)} right now.\n\nShall we put you on the waiting list? You hear from us first when rooms come free, and you can still say no.\n\nReply "list" and you are on it.`},
+ split:{b:'Two houses',said:'Two houses offered',m:o=>`We can take all ${o.people} of you, split over two houses: ${pl(Math.ceil(o.rooms/2),'room')} in one and ${Math.floor(o.rooms/2)} in the other, both ${near(o)}.\n\nSame dates, same price per room, one invoice. Would that work?`},
+ move:{b:'Other dates',said:'Other dates offered',l:'Rooms are free from',t:'date',v:o=>iso(plus(day(o.from),7)),m:(o,v)=>`We are full on ${dm(day(o.from))}, but ${rm(o)} ${o.rooms==1?'is':'are'} free from ${v?wd(day(v)):'[choose a date]'}, for the same ${span(nights(o))}.\n\nCould your start move?`}};
+function list(){$('#tabs').innerHTML=['All','New','Quoted','Booked','Lost'].map(t=>`<button type="button" aria-pressed="${t==pick}">${t} (${t=='All'?L.length:L.filter(x=>x.status==t).length})</button>`).join('');
+ const V=L.filter(x=>pick=='All'||x.status==pick),B=(o,a,t)=>`<button type="button" data-n="${o.n}" data-a="${a}">${t}</button>`;
+ $('#rows').innerHTML=V.map(o=>`<tr><td><b>R-${o.n} ${esc(o.company)}</b><small>${esc(o.name)}${o.role?', '+esc(o.role):''}</small><div class="act">${o.status=='New'?Object.entries(SAY).filter(([a])=>a!='split'||o.rooms>1).map(([a,x])=>B(o,a,x.b)).join(''):o.status=='Quoted'?B(o,'Booked','Mark as booked')+B(o,'Lost','Mark as lost'):B(o,'New','Open again')}</div></td><td><b>${rm(o)}</b>, ${span(nights(o))}<small>${when(o)}</small><small>${wk(o)}</small></td><td>${esc(o.site)}<small>${pl(+o.vans,'van')}, ${o.shift.toLowerCase()}</small></td><td>${o.status=='New'?(d=>o.due<Date.now()?`<span class="late">Late</span><small>was due ${d}</small>`:'By '+d)(fmt(new Date(o.due),{weekday:'short',day:'numeric',month:'short'})+', 17:00'):`${o.said}<small>${dm(day(o.on))}</small>`}</td><td><span class="tag ${o.status}">${o.status}</span></td></tr>`).join('')||'<tr><td colspan="5">Nothing here.</td></tr>'}
+function set(o,status,said){o.status=status;if(said){o.said=said;o.on=iso(new Date())}put('duskrow-list',L);list();$('#news').textContent=`R-${o.n}: ${(said||(status=='New'?'open again':'marked as '+status)).toLowerCase()}.`;($(`[data-n="${o.n}"]`)||$('#tabs button')).focus()}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){pick=b.textContent.split(' ')[0];list();$('#tabs [aria-pressed=true]').focus()}};
+$('#rows').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const o=L.find(x=>x.n==b.dataset.n),a=SAY[b.dataset.a];if(!a)return set(o,b.dataset.a);
+ cur={o,a};$('#sayh').textContent=`${a.b}: R-${o.n}`;$('#sayto').textContent=`To ${o.name}, ${o.mail}`;$('#ask1').hidden=!a.l;const v=$('#val');v.disabled=!a.l;v.type=a.t||'text';v.min=a.t=='number'?1:a.t?iso(new Date()):'';v.step=a.t=='number'?'0.01':'';v.value=a.v?a.v(o):'';$('#vall').textContent=a.l||'';word();$('#say').returnValue='';$('#say').showModal()};
+const word=()=>$('#msg').value=`Hi ${cur.o.name.split(' ')[0]},\n\n${cur.a.m(cur.o,$('#val').value)}\n\nDuskrow`;
+$('#val').oninput=word;
+$('#say').onclose=()=>{if($('#say').returnValue=='send')set(cur.o,'Quoted',cur.a.said)};
+$('#reset').onclick=()=>{L=seeds();pick='All';put('duskrow-list',L);list();$('#news').textContent='The three examples are back.'};
+function view(){const t=location.hash=='#requests',a=$('#swap');$('#site').hidden=t;$('#requests').hidden=!t;a.href=t?'#ask':'#requests';a.textContent=t?'Back to the form':'See the team\'s list';document.title=t?'Duskrow: room requests':'Duskrow: rooms for your crew';if(t){list();scrollTo(0,0);$('#requests h1').focus()}else if(!$('#done').hidden){f.reset();f.hidden=false;$('#done').hidden=true;$('#k').textContent='Your request so far';show(0);paint()}}
+addEventListener('hashchange',view);
+show(0);paint();view();
+</script>
+</body>
+</html>

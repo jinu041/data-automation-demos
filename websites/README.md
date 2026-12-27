@@ -1,17 +1,18 @@
-# Two small websites in plain HTML, CSS and JavaScript
+# Three small websites in plain HTML, CSS and JavaScript
 
-Both businesses are made up. The names, prices, phone number and addresses are invented, and the forms send nothing.
+The businesses are made up. The names, prices, phone number and addresses are invented, and the forms send nothing.
 
 | Folder | What it is |
 |---|---|
 | `office-plants/` | **Wednesday Fern**, a company that rents plants to small offices and looks after them. Five pages, one shared CSS file, one small JS file. On the home page you pick the light in your office and see three plants that suit it. |
 | `shift-rota/` | **Wallrota**, a web app that plans the weekly staff rota for cafes. One page. The rota at the top works: click a shift and the hours, the week total and the days with nobody closing all update. |
+| `crew-rooms/` | **Duskrow**, a company that finds rooms for working crews. A quote form in four short steps, and the list where the team answers. Send a request and it appears on the list with a reference and an answer-by time. A quote, a place on the waiting list, a split over two houses or other dates each open a ready letter; type a price and the total is worked out. A request nobody answered in time is marked late. |
 
 No library, no build step, nothing loaded from another site. The drawings are SVG inside the pages. The biggest page is 71 KB with its CSS and JS.
 
 ## Open them
 
-Open `office-plants/index.html` or `shift-rota/index.html` in a browser. No server is needed.
+Open `office-plants/index.html`, `shift-rota/index.html` or `crew-rooms/index.html` in a browser. No server is needed.
 
 ## Check them
 
@@ -29,5 +30,7 @@ In headless Chrome on Windows:
 - With real key events: the phone menu, the light picker, the rota cells, the monthly and yearly switch, the FAQ, and both forms (empty, wrong e-mail, correct).
 - With JavaScript off: all the text is there.
 - Text contrast: 4.5:1 or better against its background colour.
+
+`crew-rooms/` was tested separately in headless Edge, with 135 checks: empty, past and reversed dates, the number of nights and the total price, a draft kept after a reload, every button on the list, a company name with HTML in it, storage switched off, JavaScript off (it shows the phone number instead), and eight widths from 320 to 1920 px.
 
 Not tested: Safari, Firefox, real phones, and screen readers.
