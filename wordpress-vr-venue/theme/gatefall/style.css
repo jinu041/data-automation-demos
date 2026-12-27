@@ -1,0 +1,102 @@
+/*
+Theme Name: Gatefall
+Description: A dark, fast WordPress block theme for a VR venue. Switching it on creates the pages, with every text and picture editable in the normal editor. No page builder, no plugins.
+Version: 1.0
+Requires at least: 6.7
+Tested up to: 7.1
+Requires PHP: 7.4
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: gatefall
+*/
+:root { --cut: 14px; }
+.top > *, .start > *, .hero .wp-block-cover__inner-container > *, .game-top .wp-block-cover__inner-container > * { margin-left: max(0px, calc((100% - 1240px) / 2)) !important; margin-right: auto !important; }
+html { scroll-behavior: smooth; }
+body { -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 3px solid var(--wp--preset--color--lime); outline-offset: 3px; }
+
+/* header stays in view, so the Book button does too */
+header.wp-block-template-part { position: sticky; top: 0; z-index: 50; background: #08070f; border-bottom: 1px solid var(--wp--preset--color--line); }
+.wp-block-site-title a { text-decoration: none; }
+.site-nav a { text-decoration: none; }
+.site-nav .current-menu-item > a, .site-nav a:hover { color: var(--wp--preset--color--lime); }
+.wp-block-navigation__responsive-container.is-menu-open { padding: 24px; }
+.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content { font-size: 1.6rem; font-weight: 700; padding: 8px 0; }
+
+body.admin-bar header.wp-block-template-part { top: 32px; }
+@media (max-width: 782px) { body.admin-bar header.wp-block-template-part { top: 46px; } }
+@media (max-width: 600px) { body.admin-bar header.wp-block-template-part { top: 0; } }
+
+/* cut corners on buttons and pictures */
+.wp-element-button, .cut img, .card .wp-block-post-featured-image { clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.wp-element-button:focus-visible { outline: 3px solid #08070f; outline-offset: -6px; }
+.is-style-outline > .wp-element-button { clip-path: none; }
+.is-style-outline > .wp-element-button:focus-visible { outline: 3px solid var(--wp--preset--color--lime); outline-offset: 3px; }
+
+/* picture sections: the dark side sits under the text */
+.hero, .game-top { isolation: isolate; padding-left: clamp(20px, 5vw, 48px); padding-right: clamp(20px, 5vw, 48px); }
+.hero .wp-block-cover__inner-container, .game-top .wp-block-cover__inner-container { width: 100% !important; }
+.hero .wp-block-cover__background { opacity: 1 !important; background: linear-gradient(90deg, #08070f 0%, rgba(8, 7, 15, .72) 34%, rgba(8, 7, 15, 0) 62%), linear-gradient(0deg, #08070f 0%, rgba(8, 7, 15, 0) 26%) !important; }
+.game-top .wp-block-cover__background { opacity: 1 !important; background: linear-gradient(0deg, #08070f 3%, rgba(8, 7, 15, .55) 34%, rgba(8, 7, 15, 0) 70%) !important; }
+.hero h1, .hero .wp-block-buttons { max-width: 620px; }
+.hero p { max-width: 460px; }
+
+.top > * { max-width: 760px !important; }
+.alignwide > h2.wp-block-heading, .start > h2.wp-block-heading { margin-bottom: 12px; }
+.visit > .wp-block-column { border-top: 1px solid var(--wp--preset--color--line); padding-top: 22px; }
+.tel a { font-weight: 800; letter-spacing: -.03em; text-decoration: none; }
+.cta { background: var(--wp--preset--color--panel); border-top: 3px solid var(--wp--preset--color--lime); padding: 44px; gap: 28px; }
+.cta > .wp-block-group { flex: 1 1 380px; }
+.cta h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+.cta p { margin-top: 10px; }
+
+/* one line of facts */
+.facts { column-gap: 0; row-gap: 6px; }
+.facts p { margin: 0; padding: 0 14px; border-left: 1px solid var(--wp--preset--color--line); }
+.facts p:first-child { padding-left: 0; border-left: 0; }
+.facts p:empty { display: none; }
+.facts-big { border-top: 1px solid var(--wp--preset--color--line); border-bottom: 1px solid var(--wp--preset--color--line); padding: 22px 0; }
+.facts-big p { font-size: clamp(1.15rem, 2.2vw, 1.6rem); font-weight: 700; padding: 0 28px; }
+
+/* game cards: the whole card is the link */
+.card { position: relative; }
+.card .wp-block-post-featured-image { overflow: hidden; background: var(--wp--preset--color--panel); }
+.card img { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.card:hover img { transform: scale(1.05); }
+.card .wp-block-post-title a { text-decoration: none; }
+.card .wp-block-post-title a::after { content: ""; position: absolute; inset: 0; }
+.card:hover .wp-block-post-title a { color: var(--wp--preset--color--lime); }
+.card .kind { position: absolute; top: 14px; left: 14px; margin: 0; padding: 5px 10px; background: #08070f; color: var(--wp--preset--color--lime); font-size: .8rem; font-weight: 600; z-index: 1; }
+
+.steps { counter-reset: s; list-style: none; padding: 0; }
+.steps > li { counter-increment: s; position: relative; padding: 0 0 28px 68px; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--wp--preset--color--lime); color: var(--wp--preset--color--lime); font-weight: 700; }
+.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 48px; bottom: 6px; width: 1px; background: var(--wp--preset--color--line); }
+.steps strong { display: block; font-size: 1.2rem; color: var(--wp--preset--color--text); }
+
+.panel { background: var(--wp--preset--color--panel); border: 1px solid var(--wp--preset--color--line); padding: 28px; height: 100%; box-sizing: border-box; }
+.price { font-size: 2.4rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.wp-block-table table { border-collapse: collapse; }
+.wp-block-table th, .wp-block-table td { border: 0; border-bottom: 1px solid var(--wp--preset--color--line); padding: 18px 12px 18px 0; text-align: left; }
+.wp-block-table thead { border-bottom: 0; }
+.wp-block-table thead th { color: var(--wp--preset--color--muted); font-weight: 500; }
+.wp-block-table td { font-variant-numeric: tabular-nums; }
+.prices td + td { font-size: 1.5rem; font-weight: 700; }
+
+.wp-block-details { border-bottom: 1px solid var(--wp--preset--color--line); padding: 20px 0; margin-top: 0 !important; margin-bottom: 0 !important; }
+.wp-block-details summary { font-size: 1.15rem; font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 20px; }
+.wp-block-details summary::-webkit-details-marker { display: none; }
+.wp-block-details summary::after { content: "+"; color: var(--wp--preset--color--lime); font-size: 1.5rem; line-height: 1; }
+.wp-block-details[open] summary::after { content: "\2212"; }
+
+@media (max-width: 781px) {
+	.hero { min-height: 88svh !important; align-items: flex-end !important; }
+	.hero .wp-block-cover__image-background { object-position: 60% 0; }
+	.hero .wp-block-cover__background { background: linear-gradient(0deg, #08070f 24%, rgba(8, 7, 15, .86) 44%, rgba(8, 7, 15, 0) 70%) !important; }
+	.facts-big { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+	.facts-big p { padding: 0; border: 0; }
+	.cta { padding: 30px 24px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card img { transition: none; } }

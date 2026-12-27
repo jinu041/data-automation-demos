@@ -1,0 +1,24 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/",
+  "preferredVersions": { "php": "8.3", "wp": "latest" },
+  "steps": [
+    {
+      "step": "installTheme",
+      "themeData": { "resource": "url", "url": "https://raw.githubusercontent.com/jinu041/data-automation-demos/main/wordpress-vr-venue/gatefall.zip" },
+      "options": { "activate": true },
+      "progress": { "caption": "Uploading the one theme file and switching it on" }
+    },
+    {
+      "step": "setSiteOptions",
+      "options": { "blogname": "Gatefall VR", "blogdescription": "Free-roam VR games for two to six players", "show_avatars": "0" },
+      "progress": { "caption": "Setting the name of the venue" }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require_once '/wordpress/wp-load.php'; foreach ( array( 'hello-world' => 'post', 'sample-page' => 'page', 'privacy-policy' => 'page' ) as $slug => $type ) { $old = get_page_by_path( $slug, OBJECT, $type ); if ( $old ) { wp_delete_post( $old->ID, true ); } }",
+      "progress": { "caption": "Removing WordPress' own sample post and pages" }
+    },
+    { "step": "login", "username": "admin" }
+  ]
+}

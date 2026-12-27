@@ -1,0 +1,114 @@
+{
+	"home": {
+		"title": "Home",
+		"order": 1
+	},
+	"games": {
+		"title": "Games",
+		"order": 2
+	},
+	"prices": {
+		"title": "Prices",
+		"order": 3
+	},
+	"parties": {
+		"title": "Parties",
+		"order": 4
+	},
+	"how-it-works": {
+		"title": "How it works",
+		"order": 5
+	},
+	"faq": {
+		"title": "FAQ",
+		"order": 6
+	},
+	"contact": {
+		"title": "Contact",
+		"order": 7
+	},
+	"ashfall-run": {
+		"title": "Ashfall Run",
+		"order": 1,
+		"parent": "games",
+		"picture": "ashfall-run",
+		"excerpt": "A volcano is waking up. The only way out follows the river of fire.",
+		"facts": {
+			"game_kind": "Adventure",
+			"game_players": "2–4 players",
+			"game_minutes": "30 minutes",
+			"game_age": "Age 12+",
+			"game_level": "Hard level"
+		}
+	},
+	"drowned-station": {
+		"title": "Drowned Station",
+		"order": 2,
+		"parent": "games",
+		"picture": "drowned-station",
+		"excerpt": "An underwater lab has gone quiet. Get inside, find out why, get out.",
+		"facts": {
+			"game_kind": "Escape room",
+			"game_players": "2–6 players",
+			"game_minutes": "60 minutes",
+			"game_age": "Age 10+",
+			"game_level": "Medium level"
+		}
+	},
+	"neon-siege": {
+		"title": "Neon Siege",
+		"order": 3,
+		"parent": "games",
+		"picture": "neon-siege",
+		"excerpt": "Hold one street of a flooded city against a machine as tall as a tower.",
+		"facts": {
+			"game_kind": "Shooter",
+			"game_players": "2–6 players",
+			"game_minutes": "30 minutes",
+			"game_age": "Age 12+",
+			"game_level": "Medium level"
+		}
+	},
+	"lantern-hollow": {
+		"title": "Lantern Hollow",
+		"order": 4,
+		"parent": "games",
+		"picture": "lantern-hollow",
+		"excerpt": "A forest that stays friendly as long as the lanterns are lit.",
+		"facts": {
+			"game_kind": "Family",
+			"game_players": "2–4 players",
+			"game_minutes": "30 minutes",
+			"game_age": "Age 8+",
+			"game_level": "Easy level"
+		}
+	},
+	"last-orbit": {
+		"title": "Last Orbit",
+		"order": 5,
+		"parent": "games",
+		"picture": "last-orbit",
+		"excerpt": "Your station is losing height. Fix it section by section, or enjoy the view on the way down.",
+		"facts": {
+			"game_kind": "Escape room",
+			"game_players": "2–6 players",
+			"game_minutes": "60 minutes",
+			"game_age": "Age 10+",
+			"game_level": "Hard level"
+		}
+	},
+	"under-the-ice": {
+		"title": "Under the Ice",
+		"order": 6,
+		"parent": "games",
+		"picture": "under-the-ice",
+		"excerpt": "Follow the light through a glacier that moves while you are in it.",
+		"facts": {
+			"game_kind": "Adventure",
+			"game_players": "2–4 players",
+			"game_minutes": "45 minutes",
+			"game_age": "Age 10+",
+			"game_level": "Easy level"
+		}
+	}
+}
