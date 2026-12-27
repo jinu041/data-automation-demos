@@ -31,6 +31,6 @@ In headless Chrome on Windows:
 - With JavaScript off: all the text is there.
 - Text contrast: 4.5:1 or better against its background colour.
 
-`crew-rooms/` was tested separately in headless Edge, with 135 checks: empty, past and reversed dates, the number of nights and the total price, a draft kept after a reload, every button on the list, a company name with HTML in it, storage switched off, JavaScript off (it shows the phone number instead), and eight widths from 320 to 1920 px.
+`crew-rooms/` was tested separately in headless Edge, with 185 checks: empty, past and reversed dates, the number of nights and the total price, a draft kept after a reload, every button on the list, a company name with HTML in it, storage switched off, JavaScript off (it shows the phone number instead), and eight widths from 320 to 1920 px.
 
 Not tested: Safari, Firefox, real phones, and screen readers.
