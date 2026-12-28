@@ -73,12 +73,19 @@ noscript p{border:2px solid var(--bad);border-radius:4px;padding:14px 18px;margi
 .tabs button{border:1.5px solid #8b9ba6;border-radius:4px;background:#fff;padding:8px 14px;font-weight:560;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--dusk);border-color:var(--dusk);color:#fff}
 .news{min-height:1.5em;margin-bottom:10px;font-weight:600;color:var(--go)}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:15px 22px 15px 0;border-bottom:1px solid var(--line);vertical-align:top}
-thead th{border-bottom:3px solid var(--dusk);padding-top:0} th:first-child{width:41%}
-td small{display:block;color:var(--soft);font-size:.94rem}
-.tag{display:inline-block;border-radius:3px;padding:3px 10px;font-weight:640;font-size:.92rem}
-.New{background:#ffe2a1}.Quoted{background:#d9e9f7}.Booked{background:#cfeadf}.Lost{background:#e6e6e8}
+.req{width:100%;border-collapse:collapse}
+.req :is(th,td){text-align:left;padding:15px 22px 15px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.req thead th{border-bottom:3px solid var(--dusk);padding-top:0} .req th:first-child{width:41%}
+.req small{display:block;color:var(--soft);font-size:.94rem}
+.tag{display:inline-block;white-space:nowrap;border-radius:3px;padding:3px 10px;font-weight:640;font-size:.92rem}
+.New{background:#ffe2a1}.Quoted{background:#d9e9f7}.Booked{background:#cfeadf}.Waiting{background:#e4dcf4}.Lost{background:#e6e6e8}
+.req .ok{color:var(--go);font-weight:640}.req .no{color:var(--bad);font-weight:640}
+.scroll{overflow-x:auto;margin-bottom:26px}
+.board{border-collapse:separate;border-spacing:3px;margin-left:-3px;font-variant-numeric:tabular-nums}
+.board th{text-align:left;font-weight:560;padding:4px 14px 4px 0;white-space:nowrap}.board thead th{color:var(--soft);font-size:.9rem;padding:0 0 2px}
+.board td{background:#cfeadf;border-radius:3px;min-width:58px;text-align:center;padding:5px 0;font-weight:640}.board td.full{background:#e6e6e8;color:var(--soft)}
+.tip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:#ffe9b8;border-radius:4px;padding:13px 16px;margin-bottom:16px}
+.tip span{flex:1 1 320px}.tip .btn{padding:9px 16px}
 .late{color:var(--bad);font-weight:700}
 .act{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .act button{border:1.5px solid var(--go);color:var(--go);background:#fff;border-radius:4px;padding:7px 11px;font-size:.93rem;font-weight:600;cursor:pointer}
@@ -96,7 +103,7 @@ dialog h2{margin-bottom:6px} dialog .f{margin-top:16px} dialog textarea{min-heig
  .go{flex-wrap:wrap;margin-top:24px} .btn{width:100%} .keep{margin-left:0}
  .stay{padding:24px 20px 28px} .stay h2{font-size:1.6rem;margin:4px 0 16px} .stay dl{display:none}
  footer{padding:22px 20px 28px} .team{padding:26px 20px 36px}
- thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} table,thead,tbody,td{display:block} tr{display:flex;flex-direction:column;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)} td{border:0;padding:3px 0} td:first-child:not([colspan]){display:contents} .act{order:9}
+ .req thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .req,.req :is(thead,tbody,td){display:block} .req tr{display:flex;flex-direction:column;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)} .req td{border:0;padding:3px 0} .req td:first-child:not([colspan]){display:contents} .act{order:9}
  dialog{padding:22px 18px 18px} dialog textarea{min-height:230px}
  .sum div{grid-template-columns:minmax(0,1fr) auto} .sum dt{grid-column:1/-1} .next li{grid-template-columns:1fr;gap:2px}
 }
@@ -170,11 +177,13 @@ dialog h2{margin-bottom:6px} dialog .f{margin-top:16px} dialog textarea{min-heig
 
 <main class="team" id="requests" hidden>
  <h1 tabindex="-1">Room requests</h1>
- <p class="lead">What the Duskrow team sees. A request sent from the form lands here with everything needed to answer it.</p>
+ <p class="lead">What the Duskrow team sees. A request sent from the form lands here with the rooms that are free on its dates.</p>
+ <div class="scroll" tabindex="0" role="region" aria-label="Rooms free in the next ten weeks"><table class="board"><thead id="weeks"></thead><tbody id="free"></tbody></table></div>
  <div class="tabs" id="tabs"></div>
  <p class="news" id="news" role="status"></p>
- <table><thead><tr><th>Request</th><th>Rooms and dates</th><th>Work site</th><th>Answer</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
- <button type="button" class="back" id="reset">Start again with the three examples</button>
+ <p class="tip" id="tip" hidden></p>
+ <table class="req"><thead><tr><th>Request</th><th>Rooms and dates</th><th>Work site</th><th>Answer</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+ <button type="button" class="back" id="reset">Start again with the four examples</button>
 </main>
 
 <footer><p>Demo site. The business is made up.</p><p>Nothing is sent. What you type stays in this browser.</p><a id="swap" href="#requests">See the team's list</a></footer>
@@ -182,7 +191,7 @@ dialog h2{margin-bottom:6px} dialog .f{margin-top:16px} dialog textarea{min-heig
 <dialog id="say" aria-labelledby="sayh"><form method="dialog">
  <h2 id="sayh"></h2><p id="sayto"></p>
  <div class="f" id="ask1"><label for="val" id="vall"></label><input id="val" required></div>
- <div class="f"><label for="msg">Message</label><textarea id="msg"></textarea></div>
+ <div class="f"><label for="msg">Message</label><textarea id="msg"></textarea><small id="ends"></small></div>
  <div class="go"><button class="btn" value="send">Send</button><button class="back" value="" formnovalidate>Cancel</button><span class="keep">Demo: nothing is really sent.</span></div>
 </form></dialog>
 
@@ -225,7 +234,7 @@ function show(i,move){at=i;S.forEach((s,k)=>s.hidden=k!=i);[...$('#steps').child
  if(move){f.scrollIntoView();S[i].querySelector('h2').focus({preventScroll:true})}}
 f.addEventListener('input',paint);
 f.addEventListener('submit',e=>{e.preventDefault();if(at<3){if(check())show(at+1,true);return}
- const o=data();o.n=Math.max(1040,...L.map(x=>x.n))+1;o.due=+workday(new Date());o.status='New';L.unshift(o);put('duskrow-list',L);put('duskrow-draft',null);
+ const o=data();o.n=Math.max(1040,...L.map(x=>x.n))+1;o.due=+workday(new Date());o.status='New';L.unshift(o);put('duskrow-list-2',L);put('duskrow-draft',null);
  $('#ref').textContent='R-'+o.n;$('#cc').textContent=o.mail;
  $('#after').innerHTML=[[wd(new Date(o.due))+', 17:00','You have our answer: rooms, one price and the terms in writing.'],[o.rooms>1?`If ${o.rooms} rooms are too many`:'If the room is taken',`We offer ${o.rooms>1?'a split over two houses, ':''}other dates or a place on the waiting list. You choose.`],['If plans change','Reply to the email with your reference. No need to fill this in again.']].map(([a,b])=>`<li><b>${esc(a)}</b><span>${b}</span></li>`).join('');
  $('#k').textContent='Your request';f.hidden=true;$('#done').hidden=false;scrollTo(0,0);$('#done').focus()});
@@ -233,27 +242,51 @@ $('#back').onclick=()=>show(at-1,true);
 $('#sum').onclick=e=>{const b=e.target.closest('[data-go]');if(b)show(+b.dataset.go,true)};
 for(const[k,v]of Object.entries(get('duskrow-draft',{}))){if(k=='must')v.forEach(m=>{const c=f.querySelector(`[name=must][value="${CSS.escape(m)}"]`);if(c)c.checked=true});else if(f.elements[k])f.elements[k].value=v}
 
-/* the team's list: three made-up requests, dated from today so they never look old */
-const seeds=()=>{const T=new Date(),x=(n,status,company,name,role,rooms,people,a,w,site,vans,shift,said)=>({n,status,company,name,role,rooms,people,from:iso(plus(T,a)),to:iso(plus(T,a+w*7-1)),site,vans,cars:1,shift,week:'7 nights',drive:'25 minutes',must:[],bill:'One invoice per month',mail:name.split(' ')[0].toLowerCase()+'@example.com',due:+workday(plus(T,-5)),said,on:said&&iso(plus(T,-2))});
- return[x(1040,'New','Example Cladding Ltd','Tom Ellis','Site manager',5,8,10,4,'Retail park, LE3',3,'Days'),x(1039,'Quoted','Example Civils Ltd','Priya Nair','Planner',6,10,21,4,'Bypass works, BS20',3,'Days','Quote sent'),x(1038,'Booked','Example Rail Crew','Owen Hart','Contracts manager',20,20,14,2,'Depot, DY5',5,'Nights','Quote sent')]};
-let L=get('duskrow-list',null)||seeds(),pick='All',cur;
+/* rooms: what is free, and where a crew fits */
+const H=[['Mill House',12],['Station House',8],['Canal House',6]],HOLD=48*36e5;
+const takes=x=>x.at&&(x.status=='Booked'||x.status=='Quoted'&&x.hold>Date.now());
+/* the fullest night always starts on somebody's first night, so only those nights are counted */
+const left=o=>{const B=L.filter(x=>x.n!=o.n&&takes(x)&&x.from<=o.to&&x.to>=o.from),D=[o.from,...B.map(x=>x.from).filter(d=>d>o.from)];
+ return H.map(([h,r])=>[h,r-Math.max(...D.map(d=>B.reduce((s,x)=>s+(x.from<=d&&x.to>=d?x.at[h]||0:0),0)))])};
+/* one house if it fits (the smallest that does), otherwise as few houses as possible, otherwise nothing */
+const place=o=>{const F=left(o).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),one=F.filter(x=>x[1]>=o.rooms).pop();if(one)return{[one[0]]:+o.rooms};
+ let k=+o.rooms;const at={};for(const[h,r]of F){if(!k)break;at[h]=Math.min(r,k);k-=at[h]}return k?null:at};
+const inn=at=>new Intl.ListFormat('en-GB').format(Object.entries(at).map(([h,n])=>n+' at '+h));
+const shift=(o,a)=>({...o,from:a,to:iso(plus(day(a),nights(o)-1))});
+const later=o=>{for(let i=1;i<=365;i++){const t=shift(o,iso(plus(day(o.from),i)));if(place(t))return t.from}return''};
+const stamp=(t,o)=>`${fmt(new Date(t),o||{weekday:'long',day:'numeric',month:'long'})}, ${new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`;
+
+/* the team's list: four made-up requests, dated from today so they never look old */
+const seeds=()=>{const T=new Date(),x=(n,status,company,name,role,rooms,people,a,w,site,vans,shift,said,at)=>({n,status,at,hold:status=='Quoted'?Date.now()+262e5*3.6:0,company,name,role,rooms,people,from:iso(plus(T,a)),to:iso(plus(T,a+w*7-1)),site,vans,cars:1,shift,week:'7 nights',drive:'25 minutes',must:[],bill:'One invoice per month',mail:name.split(' ')[0].toLowerCase()+'@example.com',due:+workday(plus(T,-5)),said,on:said&&iso(plus(T,-2))});
+ return[x(1040,'New','Example Cladding Ltd','Tom Ellis','Site manager',5,8,10,4,'Retail park, LE3',3,'Days'),x(1039,'Quoted','Example Civils Ltd','Priya Nair','Planner',6,10,21,4,'Bypass works, BS20',3,'Days','Quote sent',{'Canal House':6}),x(1038,'Booked','Example Rail Crew','Owen Hart','Contracts manager',20,20,14,2,'Depot, DY5',5,'Nights','Quote accepted',{'Mill House':12,'Station House':8}),x(1037,'Waiting','Example Scaffolding Ltd','Dana Cole','Planner',6,12,21,4,'Substation, BS11',2,'Days','Waiting list offered')]};
+let L=get('duskrow-list-2',null)||seeds(),pick='All',cur;
 const when=o=>`${dm(day(o.from))} to ${fmt(day(o.to),{day:'numeric',month:'short',year:'numeric'})}`,rm=o=>pl(+o.rooms,'room'),near=o=>o.drive=='Any distance'?'near '+o.site:`within ${o.drive} of ${o.site}`;
 const SAY={
- quote:{b:'Send a quote',said:'Quote sent',l:'Price per room and night, £',t:'number',v:()=>'',m:(o,v)=>{const p=+v||0,g=x=>x.toLocaleString('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:x%1?2:0});return`We can house your crew of ${o.people} ${near(o)}.\n\n${rm(o)}, ${when(o)} (${span(nights(o))}, ${wk(o)})\n${p?`${g(p)} per room and night, ${g(p*slept(o))} for all ${slept(o)} nights, before VAT`:'[type the price above]'}\n${o.bill}${po(o)}\n\nReply "yes" and the rooms are yours. We hold them for you until ${wd(plus(new Date(),3))}.`}},
+ quote:{b:'Send a quote',said:'Quote sent',l:'Price per room and night, £',t:'number',v:()=>'',m:(o,v)=>{const at=place(o)||{},p=+v||0,g=x=>x.toLocaleString('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:x%1?2:0});return`We can house your crew of ${o.people} ${near(o)}.\n\n${Object.keys(at).length>1?rm(o)+' ('+inn(at)+')':rm(o)+' at '+Object.keys(at)[0]}, ${when(o)} (${span(nights(o))}, ${wk(o)})\n${p?`${g(p)} per room and night, ${g(p*slept(o))} for all ${slept(o)} nights, before VAT`:'[type the price above]'}\n${o.bill}${po(o)}\n\nPress "Accept" and the rooms are yours. We hold them for you until ${stamp(cur.hold)}.`},ends:'The email ends with two buttons: Accept, No thanks.',holds:1},
  wait:{b:'Waiting list',said:'Waiting list offered',m:o=>`We do not have ${rm(o)} free ${near(o)} for ${when(o)} right now.\n\nShall we put you on the waiting list? You hear from us first when rooms come free, and you can still say no.\n\nReply "list" and you are on it.`},
- split:{b:'Two houses',said:'Two houses offered',m:o=>`We can take all ${o.people} of you, split over two houses: ${pl(Math.ceil(o.rooms/2),'room')} in one and ${Math.floor(o.rooms/2)} in the other, both ${near(o)}.\n\nSame dates, same price per room, one invoice. Would that work?`},
- move:{b:'Other dates',said:'Other dates offered',l:'Rooms are free from',t:'date',v:o=>iso(plus(day(o.from),7)),m:(o,v)=>`We are full on ${dm(day(o.from))}, but ${rm(o)} ${o.rooms==1?'is':'are'} free from ${v?wd(day(v)):'[choose a date]'}, for the same ${span(nights(o))}.\n\nCould your start move?`}};
-function list(){$('#tabs').innerHTML=['All','New','Quoted','Booked','Lost'].map(t=>`<button type="button" aria-pressed="${t==pick}">${t} (${t=='All'?L.length:L.filter(x=>x.status==t).length})</button>`).join('');
+ move:{b:'Other dates',said:'Other dates offered',l:'Rooms are free from',t:'date',v:later,m:(o,v)=>`We are full on ${dm(day(o.from))}, but ${rm(o)} ${o.rooms==1?'is':'are'} free from ${v?wd(day(v)):'[choose a date]'}, for the same ${span(nights(o))}.\n\nCould your start move? We hold these rooms for you until ${stamp(cur.hold)}.`,ends:'The email ends with two buttons: Move our dates, No thanks.',holds:1},
+ end:{b:'Leaving or staying?',said:'Asked: leaving or staying?',m:o=>`Your crew's last night with us is ${wd(day(o.to))}.\n\nPress one of the two buttons below:\n\nLeaving: we plan the keys and the cleaning.\nStaying longer: choose a new last night. We check the rooms and send you the price before anything changes.\n\nIf we hear nothing, we expect you to leave as planned.`,ends:'On the real site this goes out by itself ten days before the end. It has two buttons: Leaving, Staying longer.'}};
+/* a hold that runs out lets its rooms go; the oldest company on the waiting list that now fits comes up */
+function list(){for(const o of L)if(o.status=='Quoted'&&o.hold<=Date.now()&&o.at){o.status='Lost';o.said='No answer in 48 hours';o.on=iso(new Date());delete o.at;put('duskrow-list-2',L)}
+ const w=L.filter(x=>x.status=='Waiting'&&place(x)).pop();$('#tip').hidden=!w;$('#tip').innerHTML=w?`<span><b>${rm(w)} ${w.rooms==1?'is':'are'} free for a company on your waiting list.</b> R-${w.n} ${esc(w.company)}, ${when(w)}: ${inn(place(w))}.</span><button type="button" class="btn" data-n="${w.n}" data-a="quote">Send them a quote</button>`:'';
+ const W=[...Array(10)].map((_,i)=>({n:0,from:iso(plus(new Date(),i*7)),to:iso(plus(new Date(),i*7+6))})),F=W.map(left);
+ $('#weeks').innerHTML=`<tr><th>Rooms free, week from</th>${W.map(x=>`<th>${dm(day(x.from))}</th>`).join('')}</tr>`;
+ $('#free').innerHTML=H.map(([h,n],i)=>`<tr><th>${h}, ${pl(n,'room')}</th>${F.map(x=>`<td class="${x[i][1]?'':'full'}">${x[i][1]}</td>`).join('')}</tr>`).join('');
+ $('#tabs').innerHTML=['All','New','Quoted','Waiting','Booked','Lost'].map(t=>`<button type="button" aria-pressed="${t==pick}">${t} (${t=='All'?L.length:L.filter(x=>x.status==t).length})</button>`).join('');
  const V=L.filter(x=>pick=='All'||x.status==pick),B=(o,a,t)=>`<button type="button" data-n="${o.n}" data-a="${a}">${t}</button>`;
- $('#rows').innerHTML=V.map(o=>`<tr><td><b>R-${o.n} ${esc(o.company)}</b><small>${esc(o.name)}${o.role?', '+esc(o.role):''}</small><div class="act">${o.status=='New'?Object.entries(SAY).filter(([a])=>a!='split'||o.rooms>1).map(([a,x])=>B(o,a,x.b)).join(''):o.status=='Quoted'?B(o,'Booked','Mark as booked')+B(o,'Lost','Mark as lost'):B(o,'New','Open again')}</div></td><td><b>${rm(o)}</b>, ${span(nights(o))}<small>${when(o)}</small><small>${wk(o)}</small></td><td>${esc(o.site)}<small>${pl(+o.vans,'van')}, ${o.shift.toLowerCase()}</small></td><td>${o.status=='New'?(d=>o.due<Date.now()?`<span class="late">Late</span><small>was due ${d}</small>`:'By '+d)(fmt(new Date(o.due),{weekday:'short',day:'numeric',month:'short'})+', 17:00'):`${o.said}<small>${dm(day(o.on))}</small>`}</td><td><span class="tag ${o.status}">${o.status}</span></td></tr>`).join('')||'<tr><td colspan="5">Nothing here.</td></tr>'}
-function set(o,status,said){o.status=status;if(said){o.said=said;o.on=iso(new Date())}put('duskrow-list',L);list();$('#news').textContent=`R-${o.n}: ${(said||(status=='New'?'open again':'marked as '+status)).toLowerCase()}.`;($(`[data-n="${o.n}"]`)||$('#tabs button')).focus()}
+ $('#rows').innerHTML=V.map(o=>`<tr><td><b>R-${o.n} ${esc(o.company)}</b><small>${esc(o.name)}${o.role?', '+esc(o.role):''}</small><div class="act">${o.status=='New'?(place(o)?B(o,'quote','Send a quote'):'')+B(o,'wait','Waiting list')+B(o,'move','Other dates'):o.status=='Quoted'?B(o,'Booked','Mark as booked')+B(o,'Lost','Mark as lost')+(o.at?B(o,'skip','Let 48 hours pass'):''):o.status=='Waiting'?(place(o)?B(o,'quote','Send a quote'):'')+B(o,'Lost','Mark as lost'):(o.status=='Booked'?B(o,'end','Leaving or staying?'):'')+B(o,'New','Open again')}</div></td><td><b>${rm(o)}</b>, ${span(nights(o))}<small>${when(o)}</small><small>${wk(o)}</small>${room(o)}</td><td>${esc(o.site)}<small>${pl(+o.vans,'van')}, ${o.shift.toLowerCase()}</small></td><td>${o.status=='New'?(d=>o.due<Date.now()?`<span class="late">Late</span><small>was due ${d}</small>`:'By '+d)(fmt(new Date(o.due),{weekday:'short',day:'numeric',month:'short'})+', 17:00'):`${o.said}<small>${o.status=='Quoted'&&o.at?'Rooms held until '+stamp(o.hold,{weekday:'short',day:'numeric',month:'short'}):dm(day(o.on))}</small>`}</td><td><span class="tag ${o.status}">${o.status}</span></td></tr>`).join('')||'<tr><td colspan="5">Nothing here.</td></tr>'}
+const room=o=>{if(o.at)return`<small><b>${inn(o.at)}</b></small>`;if(o.status!='New'&&o.status!='Waiting')return'';const at=place(o),n=left(o).reduce((s,x)=>s+x[1],0);return at?`<small class="ok">Free: ${inn(at)}</small>`:`<small class="no">${n?`Only ${n} of ${o.rooms} rooms free`:'No rooms free'} on these dates</small>`};
+function set(o,status,said){o.status=status;if(status!='Quoted'&&status!='Booked')delete o.at;if(said){o.said=said;o.on=iso(new Date())}put('duskrow-list-2',L);list();$('#news').textContent=`R-${o.n}: ${(said||(status=='New'?'open again':'marked as '+status)).toLowerCase()}.${status=='Quoted'&&o.at?` ${rm(o)} held for 48 hours.`:''}`;($(`[data-n="${o.n}"]`)||$('#tabs button')).focus()}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){pick=b.textContent.split(' ')[0];list();$('#tabs [aria-pressed=true]').focus()}};
-$('#rows').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const o=L.find(x=>x.n==b.dataset.n),a=SAY[b.dataset.a];if(!a)return set(o,b.dataset.a);
- cur={o,a};$('#sayh').textContent=`${a.b}: R-${o.n}`;$('#sayto').textContent=`To ${o.name}, ${o.mail}`;$('#ask1').hidden=!a.l;const v=$('#val');v.disabled=!a.l;v.type=a.t||'text';v.min=a.t=='number'?1:a.t?iso(new Date()):'';v.step=a.t=='number'?'0.01':'';v.value=a.v?a.v(o):'';$('#vall').textContent=a.l||'';word();$('#say').returnValue='';$('#say').showModal()};
-const word=()=>$('#msg').value=`Hi ${cur.o.name.split(' ')[0]},\n\n${cur.a.m(cur.o,$('#val').value)}\n\nDuskrow`;
+$('#requests').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const o=L.find(x=>x.n==b.dataset.n),a=SAY[b.dataset.a];
+ if(b.dataset.a=='skip'){o.hold=0;list();$('#news').textContent=`R-${o.n}: no answer in 48 hours, the rooms are free again.`;($('#tip .btn')||$(`[data-n="${o.n}"]`)).focus();return}
+ if(!a)return set(o,b.dataset.a,b.dataset.a=='Booked'?'Quote accepted':'');
+ cur={o,a,hold:Date.now()+HOLD};$('#ends').textContent=a.ends||'';$('#sayh').textContent=`${a.b}: R-${o.n}`;$('#sayto').textContent=`To ${o.name}, ${o.mail}`;$('#ask1').hidden=!a.l;const v=$('#val');v.disabled=!a.l;v.type=a.t||'text';v.min=a.t=='number'?1:a.t?iso(new Date()):'';v.step=a.t=='number'?'0.01':'';v.value=a.v?a.v(o):'';$('#vall').textContent=a.l||'';word();$('#say').returnValue='';$('#say').showModal()};
+const word=()=>{const v=$('#val');v.setCustomValidity(cur.a.t=='date'&&v.value&&!place(shift(cur.o,v.value))?'There are not enough rooms free from this date':'');$('#msg').value=`Hi ${cur.o.name.split(' ')[0]},\n\n${cur.a.m(cur.o,$('#val').value)}\n\nDuskrow`};
 $('#val').oninput=word;
-$('#say').onclose=()=>{if($('#say').returnValue=='send')set(cur.o,'Quoted',cur.a.said)};
-$('#reset').onclick=()=>{L=seeds();pick='All';put('duskrow-list',L);list();$('#news').textContent='The three examples are back.'};
+$('#say').onclose=()=>{if($('#say').returnValue!='send')return;const{o,a,hold}=cur;if(a.t=='date')Object.assign(o,shift(o,$('#val').value));
+ if(a.holds){o.at=place(o);o.hold=hold}set(o,a.holds?'Quoted':a==SAY.wait?'Waiting':o.status,a.said)};
+$('#reset').onclick=()=>{L=seeds();pick='All';put('duskrow-list-2',L);list();$('#news').textContent='The four examples are back.'};
 function view(){const t=location.hash=='#requests',a=$('#swap');$('#site').hidden=t;$('#requests').hidden=!t;a.href=t?'#ask':'#requests';a.textContent=t?'Back to the form':'See the team\'s list';document.title=t?'Duskrow: room requests':'Duskrow: rooms for your crew';if(t){list();scrollTo(0,0);$('#requests h1').focus()}else if(!$('#done').hidden){f.reset();f.hidden=false;$('#done').hidden=true;$('#k').textContent='Your request so far';show(0);paint()}}
 addEventListener('hashchange',view);
 show(0);paint();view();
