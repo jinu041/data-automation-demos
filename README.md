@@ -6,7 +6,7 @@ The businesses are made up. The names, prices, phone number and addresses are in
 |---|---|
 | `office-plants/` | **Wednesday Fern**, a company that rents plants to small offices and looks after them. Five pages, one shared CSS file, one small JS file. On the home page you pick the light in your office and see three plants that suit it. |
 | `shift-rota/` | **Wallrota**, a web app that plans the weekly staff rota for cafes. One page. The rota at the top works: click a shift and the hours, the week total and the days with nobody closing all update. |
-| `crew-rooms/` | **Duskrow**, a company that finds rooms for working crews. A quote form in four short steps, and the list where the team answers. Send a request and it appears on the list with a reference and an answer-by time. A quote, a place on the waiting list, a split over two houses or other dates each open a ready letter; type a price and the total is worked out. A request nobody answered in time is marked late. |
+| `crew-rooms/` | **Duskrow**, a company that finds rooms for working crews. A quote form in four short steps, and the list where the team answers. Send a request and it appears on the list with a reference and an answer-by time. Each request shows the rooms that are free on its dates, in one house or split over several. A quote, a place on the waiting list or other dates each open a ready letter; type a price and the total is worked out. A quote holds its rooms for 48 hours, and when nobody accepts, the first company on the waiting list that fits comes up. A request nobody answered in time is marked late. |
 
 No library, no build step, nothing loaded from another site. The drawings are SVG inside the pages. The biggest page is 71 KB with its CSS and JS.
 
@@ -31,6 +31,6 @@ In headless Chrome on Windows:
 - With JavaScript off: all the text is there.
 - Text contrast: 4.5:1 or better against its background colour.
 
-`crew-rooms/` was tested separately in headless Edge, with 185 checks: empty, past and reversed dates, the number of nights and the total price, a draft kept after a reload, every button on the list, a company name with HTML in it, storage switched off, JavaScript off (it shows the phone number instead), and eight widths from 320 to 1920 px.
+`crew-rooms/` was tested separately in headless Edge, with 241 checks: 300 random sets of stays against a day-by-day count of the free rooms, empty, past and reversed dates, the number of nights and the total price, a draft kept after a reload, every button on the list, a company name with HTML in it, storage switched off, JavaScript off (it shows the phone number instead), and eight widths from 320 to 1920 px.
 
 Not tested: Safari, Firefox, real phones, and screen readers.
